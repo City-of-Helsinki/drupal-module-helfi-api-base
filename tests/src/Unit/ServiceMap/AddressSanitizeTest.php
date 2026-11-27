@@ -4,13 +4,10 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\helfi_api_base\Unit\ServiceMap;
 
-use Drupal\Core\Language\LanguageManagerInterface;
-use Drupal\helfi_api_base\ServiceMap\ServiceMap;
+use Drupal\helfi_api_base\ServiceMap\AddressSanitizerTrait;
 use Drupal\Tests\UnitTestCase;
-use GuzzleHttp\ClientInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
-use Psr\Log\LoggerInterface;
 
 /**
  * Tests Address sanitization regex.
@@ -28,12 +25,10 @@ class AddressSanitizeTest extends UnitTestCase {
    *   The sanitized string.
    */
   private function sanitize(string $input): string {
-    $serviceMap = new ServiceMap(
-      $this->prophesize(ClientInterface::class)->reveal(),
-      $this->prophesize(LanguageManagerInterface::class)->reveal(),
-      $this->prophesize(LoggerInterface::class)->reveal(),
-    );
-    return $serviceMap->sanitizeAddress($input);
+    $class = new class() {
+      use AddressSanitizerTrait;
+    };
+    return $class->sanitizeAddress($input);
   }
 
   /**

@@ -22,21 +22,13 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
  */
 final class ServiceMap implements ServiceMapInterface {
 
+  use AddressSanitizerTrait;
   use StringTranslationTrait;
 
   /**
    * API URL for querying data.
-   *
-   * @var string
    */
-  private const string API_URL = 'https://api.hel.fi/servicemap/v2/search/';
-
-  /**
-   * API URL for postal code areas.
-   *
-   * @var string
-   */
-  private const string POSTAL_CODE_AREA_URL = 'https://api.hel.fi/servicemap/v2/postal_code_area/';
+  private const string API_URL = 'https://api.hel.fi/servicemap/v2/';
 
   /**
    * The request timeout in seconds.
@@ -46,16 +38,6 @@ final class ServiceMap implements ServiceMapInterface {
    */
   private const int TIMEOUT = 5;
 
-  /**
-   * Constructs a new instance.
-   *
-   * @param \GuzzleHttp\ClientInterface $client
-   *   The HTTP client.
-   * @param \Drupal\Core\Language\LanguageManagerInterface $languageManager
-   *   Language manager.
-   * @param \Psr\Log\LoggerInterface $logger
-   *   Logger.
-   */
   public function __construct(
     private readonly ClientInterface $client,
     private readonly LanguageManagerInterface $languageManager,
@@ -67,106 +49,173 @@ final class ServiceMap implements ServiceMapInterface {
   /**
    * {@inheritdoc}
    */
-  public function getAddressData(string $address) : ?Address {
-    $results = $this->query($address);
-
-    if ($item = reset($results)) {
-      return $item;
-    }
-
-    return NULL;
-  }
-
-  /**
-   * {@inheritdoc}
-   */
   public function getPostalCodes(): array {
     $postalCodes = [];
-    $url = self::POSTAL_CODE_AREA_URL;
-    $options = [
-      RequestOptions::QUERY => ['page_size' => 100],
-      RequestOptions::TIMEOUT => self::TIMEOUT,
-    ];
+    foreach ($this->getAllPages('postal_code_area/', ['page_size' => 100], self::TIMEOUT) as $result) {
+      $postalCode = (string) ($result['postal_code'] ?? '');
 
-    while ($url) {
-      $response = $this->client->request('GET', $url, $options);
-      $data = json_decode((string) $response->getBody(), TRUE);
-
-      foreach ($data['results'] ?? [] as $result) {
-        $postalCode = (string) ($result['postal_code'] ?? '');
-
-        // Keep only Helsinki postal codes.
-        if (str_starts_with($postalCode, '00')) {
-          $postalCodes[] = $postalCode;
-        }
+      // Keep only Helsinki postal codes.
+      if (str_starts_with($postalCode, '00')) {
+        $postalCodes[] = $postalCode;
       }
-
-      $url = $data['next'] ?? NULL;
-      // The next page URL holds the query.
-      unset($options[RequestOptions::QUERY]);
     }
 
     return $postalCodes;
   }
 
   /**
-   * Sanitizes the given address.
-   *
-   * @param string $address
-   *   The address.
-   *
-   * @return string|null
-   *   The sanitized address.
+   * {@inheritdoc}
    */
-  public function sanitizeAddress(string $address) : ?string {
-    // ServiceMap API only allows letters, numbers, spaces and .,'+-&|.
-    // \p{L} - Unicode letters (a-z, A-Z, ä, ö, å, etc.)
-    // \p{N} - Unicode numbers (0-9).
-    return preg_replace("/[^\p{L}\p{N} .,'+\-&|]/u", '', $address);
+  public function getDivisions(Location $location, array $types, bool $geometry = FALSE, int $timeout = self::TIMEOUT): array {
+    $query = [
+      'type' => implode(',', $types),
+      'lat' => $location->lat,
+      'lon' => $location->lon,
+    ];
+    if ($geometry) {
+      $query['geometry'] = 'true';
+    }
+
+    return $this->request('administrative_division/', [
+      RequestOptions::QUERY => $query,
+      RequestOptions::TIMEOUT => $timeout,
+    ])['results'] ?? [];
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function getAllDivisions(string $type, int $pageSize = 20, int $timeout = self::TIMEOUT): \Generator {
+    return $this->getAllPages('administrative_division/', [
+      'type' => $type,
+      'page_size' => $pageSize,
+    ], $timeout);
+  }
+
+  /**
+   * Gets the results of every page of a paginated endpoint.
+   *
+   * @param string $path
+   *   The endpoint path, for example 'postal_code_area/'.
+   * @param array<string, mixed> $query
+   *   The query of the first page.
+   * @param int $timeout
+   *   The timeout of each request in seconds.
+   *
+   * @return \Generator<int, array<string, mixed>>
+   *   The results from all pages. Pages are fetched as the results are
+   *   iterated.
+   *
+   * @throws \Drupal\helfi_api_base\ServiceMap\ServiceMapException
+   */
+  private function getAllPages(string $path, array $query, int $timeout): \Generator {
+    $url = $path;
+    $options = [
+      RequestOptions::QUERY => $query,
+      RequestOptions::TIMEOUT => $timeout,
+    ];
+
+    do {
+      $data = $this->request($url, $options);
+      // Not 'yield from': each page's keys restart from zero.
+      foreach ($data['results'] ?? [] as $result) {
+        yield $result;
+      }
+
+      unset($options[RequestOptions::QUERY]);
+
+      // The next page URL is absolute and holds the query.
+      $url = $data['next'] ?? NULL;
+    } while ($url);
+  }
+
+  /**
+   * Makes a GET request and decodes the JSON response.
+   *
+   * @param string $url
+   *   The endpoint path relative to the API URL, for example 'search/', or an
+   *   absolute URL.
+   * @param array<string, mixed> $options
+   *   The request options.
+   *
+   * @return array<string, mixed>
+   *   The decoded response.
+   *
+   * @throws \Drupal\helfi_api_base\ServiceMap\ServiceMapException
+   */
+  private function request(string $url, array $options): array {
+    try {
+      $response = $this->client->request('GET', $url, ['base_uri' => self::API_URL] + $options);
+      $data = json_decode((string) $response->getBody(), TRUE, flags: JSON_THROW_ON_ERROR);
+    }
+    catch (GuzzleException | \JsonException $e) {
+      throw new ServiceMapException($e->getMessage(), previous: $e);
+    }
+
+    if (!is_array($data)) {
+      throw new ServiceMapException('Servicemap returned an unexpected response.');
+    }
+
+    return $data;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function search(string $address, int $limit = 1) : array {
+    $result = $this->request('search/', [
+      RequestOptions::QUERY => [
+        'format' => 'json',
+        'municipality' => 'helsinki',
+        'page_size' => $limit,
+        'q' => $this->sanitizeAddress($address),
+        'type' => 'address',
+        'language' => $this->languageManager->getCurrentLanguage()->getId(),
+      ],
+      RequestOptions::TIMEOUT => self::TIMEOUT,
+    ]);
+
+    $addresses = [];
+    foreach ($result['results'] ?? [] as $row) {
+      try {
+        $addresses[] = new Address(
+          StreetName::createFromArray((array) ($row['name'] ?? [])),
+          Location::createFromArray((array) ($row['location'] ?? [])),
+        );
+      }
+      // An address without a name or a location is skipped.
+      catch (\InvalidArgumentException) {
+      }
+    }
+
+    return $addresses;
   }
 
   /**
    * {@inheritdoc}
    */
   public function query(string $address, int $page_size = 1) : array {
-    $address = $this->sanitizeAddress($address);
+    @trigger_error('Drupal\\helfi_api_base\\ServiceMap\\ServiceMap::query() is deprecated. Use ::search() instead.', E_USER_DEPRECATED);
 
     try {
-      $response = $this->client->request('GET', self::API_URL, [
-        'query' => [
-          'format' => 'json',
-          'municipality' => 'helsinki',
-          'page_size' => $page_size,
-          'q' => $address,
-          'type' => 'address',
-          'language' => $this->languageManager->getCurrentLanguage()->getId(),
-        ],
-        RequestOptions::TIMEOUT => self::TIMEOUT,
-      ]);
+      return $this->search($address, $page_size);
     }
-    catch (ConnectException) {
+    catch (ServiceMapException $e) {
       // Don't log the connection errors, like timeouts. The API is expected
       // to be slow or unavailable at times.
-      return [];
-    }
-    catch (GuzzleException $e) {
-      Error::logException($this->logger, $e);
+      if (!$e->getPrevious() instanceof ConnectException) {
+        Error::logException($this->logger, $e);
+      }
 
       return [];
     }
+  }
 
-    $result = json_decode($response->getBody()->getContents(), TRUE);
-
-    if (empty($result['results'])) {
-      return [];
-    }
-
-    return array_map(function (array $result) : Address {
-      return new Address(
-        StreetName::createFromArray($result['name']),
-        Location::createFromArray($result['location']),
-      );
-    }, $result['results']);
+  /**
+   * {@inheritdoc}
+   */
+  public function getAddressData(string $address) : ?Address {
+    return $this->query($address)[0] ?? NULL;
   }
 
 }
