@@ -1,0 +1,9 @@
+sentry-feedback:
+  version: HELFI_DEPLOYMENT_IDENTIFIER
+  js:
+    assets/js/sentryFeedback.js: {}
+  dependencies:
+    - core/drupal
+    - core/drupalSettings
+    - core/once
+    - raven/raven
