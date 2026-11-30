@@ -16,8 +16,7 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
  */
 #[RunTestsInSeparateProcesses]
 #[Group('helfi_api_base')]
-final class PageHooksTest extends KernelTestBase
-{
+final class PageHooksTest extends KernelTestBase {
 
   use UserCreationTrait;
 
@@ -50,7 +49,7 @@ final class PageHooksTest extends KernelTestBase
   /**
    * Feedback assets are attached when every condition is met.
    */
-  public function testFeedbackAttachedWhenAvailable(): void {
+  public function testAttachedWhenAvailable(): void {
     $this->config('helfi_api_base.features')
       ->set('disable_sentry_feedback', FALSE)
       ->save();
@@ -75,5 +74,31 @@ final class PageHooksTest extends KernelTestBase
     $this->assertContains(self::FEEDBACK_LIBRARY, $attachments['#attached']['library']);
   }
 
+  /**
+   * Feedback assets are attached when every condition is met.
+   */
+  public function testAttachmentWhenDisabled(): void {
+    $this->config('helfi_api_base.features')
+      ->set('disable_sentry_feedback', TRUE)
+      ->save();
+
+    putenv('SENTRY_DSN=' . self::DSN);
+
+    $account = $this->createUser([], NULL, FALSE, ['roles' => ['editor']]);
+    $this->setCurrentUser($account);
+
+    $attachments = [
+      '#attached' => [
+        'library' => ['core/drupal', 'raven/raven'],
+        'drupalSettings' => ['raven' => ['options' => []]],
+      ],
+    ];
+
+    $pageHooks = new PageHooks(
+      $this->container->get(SentryFeedback::class),
+    );
+    $pageHooks->pageAttachmentsAlter($attachments);
+    $this->assertNotContains(self::FEEDBACK_LIBRARY, $attachments['#attached']['library']);
+  }
 
 }
