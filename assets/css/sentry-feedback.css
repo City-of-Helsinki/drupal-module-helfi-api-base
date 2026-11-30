@@ -1,4 +1,4 @@
-.toolbar .toolbar-icon-helfi-api-base-sentry-feedback::before {
+.toolbar .toolbar-bar .toolbar-menu-administration .toolbar-icon-helfi-api-base-sentry-feedback::before {
   -webkit-mask-image: url("../icons/error.svg");
   mask-image: url("../icons/error.svg");
 }
