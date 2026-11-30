@@ -77,9 +77,9 @@ final class PageHooksTest extends KernelTestBase {
   /**
    * Feedback assets are attached when every condition is met.
    */
-  public function testAttachmentWhenDisabled(): void {
+  public function testAttachmentWhenNotAllowed(): void {
     $this->config('helfi_api_base.features')
-      ->set('disable_sentry_feedback', TRUE)
+      ->set('disable_sentry_feedback', FALSE)
       ->save();
 
     putenv('SENTRY_DSN=' . self::DSN);
