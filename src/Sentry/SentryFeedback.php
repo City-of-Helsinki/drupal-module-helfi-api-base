@@ -64,15 +64,12 @@ final class SentryFeedback {
    * Access callback for the feedback route and menu link.
    */
   public function access(): AccessResultInterface {
-    $config = $this->configFactory->get('helfi_api_base.settings');
-
     return AccessResult::allowedIf(
-      !$config->get('disable_sentry_feedback')
-      && $this->hasDsn()
-      && $this->hasAllowedRole()
+      $this->isEnabled() &&
+      $this->hasDsn() &&
+      $this->hasAllowedRole()
     )
-      ->addCacheContexts(['user.roles'])
-      ->addCacheableDependency($config);
+      ->addCacheContexts(['user.roles']);
   }
 
   /**
@@ -87,6 +84,17 @@ final class SentryFeedback {
    */
   public function hasDsn(): bool {
     return !!(getenv('SENTRY_DSN_PUBLIC') ?: getenv('SENTRY_DSN'));
+  }
+
+  /**
+   * Is the feature enabled.
+   *
+   * @return bool
+   *   The feature is enabled.
+   */
+  public function isEnabled(): bool {
+    $config = $this->configFactory->get('helfi_api_base.features');
+    return $config->get('disable_sentry_feedback') === FALSE;
   }
 
 }

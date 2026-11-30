@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Drupal\helfi_api_base\Hook;
 
-use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Hook\Attribute\Hook;
 use Drupal\Core\Hook\Order\Order;
 use Drupal\helfi_api_base\Sentry\SentryFeedback;
@@ -15,7 +14,6 @@ use Drupal\helfi_api_base\Sentry\SentryFeedback;
 final readonly class PageHooks {
 
   public function __construct(
-    private ConfigFactoryInterface $configFactory,
     private SentryFeedback $sentryFeedback,
   ) {}
 
@@ -65,9 +63,9 @@ final readonly class PageHooks {
   private function handleFeedbackFeatureAttachments(array &$attachments): void {
     $attachments['#cache']['contexts'][] = 'user.roles';
 
-    $sentryDsn = getenv('SENTRY_DSN_PUBLIC') ?: getenv('SENTRY_DSN');
-    $disabled = $this->configFactory->get('helfi_api_base.features')->get('disable_sentry_feedback') ?? TRUE;
-    if ($disabled || !$sentryDsn) {
+    $hasDsn = $this->sentryFeedback->hasDsn();
+    $enabled = $this->sentryFeedback->isEnabled();
+    if (!$enabled || !$hasDsn) {
       return;
     }
 
