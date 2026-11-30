@@ -1,4 +1,4 @@
 .toolbar .toolbar-icon-helfi-api-base-sentry-feedback::before {
-  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M10.5 3h3v12h-3zM10.5 17.5h3v3h-3z'/%3E%3C/svg%3E");
-  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M10.5 3h3v12h-3zM10.5 17.5h3v3h-3z'/%3E%3C/svg%3E");
+  -webkit-mask-image: url("../icons/error.svg");
+  mask-image: url("../icons/error.svg");
 }

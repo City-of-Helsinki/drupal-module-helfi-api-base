@@ -88,3 +88,7 @@ msgstr "Kerro, mitä yritit tehdä ja mitä tapahtui."
 msgctxt "Feedback"
 mgsid "Add a screenshot"
 msgstr "Lisää ruutukaappaus"
+
+msgtxt "Feedback"
+msgid "Tell us what you tried to do and what happened."
+msgstr "Kerro, mitä yritit tehdä ja mitä tapahtui."

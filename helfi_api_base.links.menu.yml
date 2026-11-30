@@ -21,7 +21,7 @@ helfi_api_base.sentry_feedback:
   description: Report a problem to sentry
   route_name: helfi_api_base.sentry_feedback
   parent: system.admin
-  weight: 150
+  weight: 999
   options:
     attributes:
       class:
