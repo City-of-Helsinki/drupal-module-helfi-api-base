@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Drupal\helfi_api_base\Hook;
 
-use Drupal\Core\Asset\AttachedAssetsInterface;
 use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Hook\Attribute\Hook;
 use Drupal\Core\Hook\Order\Order;
@@ -58,6 +57,7 @@ final readonly class PageHooks {
    * Add the sentry-feedback js-script if needed.
    *
    * @param array $attachments
+   *   The attachments.
    *
    * @phpstan-param array<mixed> $attachments
    */

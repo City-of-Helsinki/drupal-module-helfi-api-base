@@ -12,7 +12,7 @@ use Drupal\Core\Session\AccountInterface;
 use Drupal\Core\StringTranslation\StringTranslationTrait;
 
 /**
- *  The sentry feedback class.
+ * The sentry feedback class.
  */
 final class SentryFeedback {
 
@@ -43,6 +43,7 @@ final class SentryFeedback {
    * Build the Sentry-feedback button.
    *
    * @return array<mixed>
+   *   The build array.
    */
   public function build(): array {
     return [
@@ -78,14 +79,14 @@ final class SentryFeedback {
    * Checks whether the account has one of the feedback roles.
    */
   public function hasAllowedRole(): bool {
-    return !! array_intersect($this->currentUser->getRoles(), self::ALLOWED_ROLES);
+    return !!array_intersect($this->currentUser->getRoles(), self::ALLOWED_ROLES);
   }
 
   /**
    * Checks whether a DSN is available for the browser client.
    */
   public function hasDsn(): bool {
-    return !! (getenv('SENTRY_DSN_PUBLIC') ?: getenv('SENTRY_DSN'));
+    return !!(getenv('SENTRY_DSN_PUBLIC') ?: getenv('SENTRY_DSN'));
   }
 
 }
