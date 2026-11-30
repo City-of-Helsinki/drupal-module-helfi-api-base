@@ -22,8 +22,7 @@ final readonly class PageHooks {
   /**
    * Implements hook_js_settings_alter().
    *
-   * @phpstan-param array<mixed> $settings
-   * @phpstan-param AttachedAssetsInterface $assets
+   * @phpstan-param array<mixed> $variables
    */
   #[Hook('js_settings_alter', order: Order::Last)]
   public function jsSettingsAlter(array &$variables): void {
@@ -47,6 +46,8 @@ final readonly class PageHooks {
 
   /**
    * Implements hook_page_attachments_alter().
+   *
+   * @phpstan-param array<mixed> $attachments
    */
   #[Hook('page_attachments_alter')]
   public function pageAttachmentsAlter(array &$attachments): void {
