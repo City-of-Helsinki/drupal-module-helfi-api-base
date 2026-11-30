@@ -10,6 +10,7 @@ use Drupal\csp\CspEvents;
 use Drupal\csp\Event\PolicyAlterEvent;
 use Drupal\csp\PolicyHelper;
 use Drupal\helfi_api_base\Environment\EnvironmentResolverInterface;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 
 /**
@@ -25,6 +26,7 @@ class SentryFeedbackSubscriber implements EventSubscriberInterface {
     protected readonly ConfigFactoryInterface $configFactory,
     protected readonly ModuleHandlerInterface $moduleHandler,
     protected readonly EnvironmentResolverInterface $environmentResolver,
+    #[Autowire('csp.policy_helper')]
     protected readonly PolicyHelper $policyHelper,
   ) {
   }
