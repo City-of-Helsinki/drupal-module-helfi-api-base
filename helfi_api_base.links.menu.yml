@@ -15,3 +15,14 @@ helfi_api_base.debug_settings:
   description: Shows gathered debug data
   route_name:  helfi_api_base.debug_list
   parent: system.admin
+
+helfi_api_base.sentry_feedback:
+  title: Feedback
+  description: Report a problem to sentry
+  route_name: helfi_api_base.sentry_feedback
+  parent: system.admin
+  weight: 150
+  options:
+    attributes:
+      class:
+        - js-sentry-feedback

@@ -8,29 +8,16 @@ use Drupal\Core\Asset\AttachedAssetsInterface;
 use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Hook\Attribute\Hook;
 use Drupal\Core\Hook\Order\Order;
-use Drupal\Core\Session\AccountInterface;
-use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Drupal\helfi_api_base\Sentry\SentryFeedback;
 
 /**
  * Page hook implementations.
  */
 final readonly class PageHooks {
 
-  private const SENTRY_FEEDBACK_ROLES = [
-    'super_administrator',
-    'admin',
-    'editor',
-    'content_producer',
-    'daycare_editor',
-    'school_editor',
-    'comprehensive_school_editor',
-    'playground_editor',
-  ];
-
   public function __construct(
-    #[Autowire(service: 'current_user')]
-    private AccountInterface $currentUser,
     private ConfigFactoryInterface $configFactory,
+    private SentryFeedback $sentryFeedback,
   ) {}
 
   /**
@@ -49,7 +36,7 @@ final readonly class PageHooks {
     $sentryDsn = getenv('SENTRY_DSN');
     if (
       $sentryDsn &&
-      $this->userHasFeedbackRole()
+      $this->sentryFeedback->hasAllowedRole()
     ) {
       // Public dsn in not set, we need to use the normal dsn to send feedback.
       $variables['raven']['options']['dsn'] = $sentryDsn;
@@ -83,7 +70,7 @@ final readonly class PageHooks {
       return;
     }
 
-    if ($this->userHasFeedbackRole()) {
+    if ($this->sentryFeedback->hasAllowedRole()) {
       $attachments['#attached']['library'][] = 'helfi_api_base/sentry-feedback';
       return;
     }
@@ -98,13 +85,4 @@ final readonly class PageHooks {
     unset($attachments['#attached']['drupalSettings']['raven']);
   }
 
-  /**
-   * Check whether user has a role which is allowed to send feedback.
-   *
-   * @return bool
-   *   User role may send feedback.
-   */
-  private function userHasFeedbackRole(): bool {
-    return !!array_intersect($this->currentUser->getRoles(), self::SENTRY_FEEDBACK_ROLES);
-  }
 }

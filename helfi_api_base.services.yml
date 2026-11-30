@@ -36,7 +36,6 @@ services:
   Drupal\helfi_api_base\EventSubscriber\SentryOptionsAlterEventSubscriber: ~
   Drupal\helfi_api_base\EventSubscriber\SentryRequestIdSubscriber: ~
   Drupal\helfi_api_base\EventSubscriber\DisableUserPasswordSubscriber: ~
-  Drupal\helfi_api_base\EventSubscriber\SentryFeedbackSubscriber: ~
 
   Drupal\helfi_api_base\Features\FeatureManagerInterface: '@Drupal\helfi_api_base\Features\FeatureManager'
   Drupal\helfi_api_base\Features\FeatureManager: ~
@@ -165,3 +164,6 @@ services:
     public: false
     tags:
       - { name: page_cache_response_policy }
+
+  Drupal\helfi_api_base\EventSubscriber\SentryFeedbackSubscriber: ~
+  Drupal\helfi_api_base\Sentry\SentryFeedback: ~

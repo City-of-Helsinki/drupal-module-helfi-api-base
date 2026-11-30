@@ -72,3 +72,19 @@ msgstr "Luottamushenkilöt"
 msgctxt "Organisation type"
 msgid "Other"
 msgstr "Muut"
+
+msgctxt "Feedback"
+mgsid "Report a problem"
+msgstr "Ilmoita ongelmasta"
+
+msgctxt "Feedback"
+mgsid "Description"
+msgstr "Kuvaus"
+
+msgctxt "Feedback"
+mgsid "Tell us what you tried to do and what happened."
+msgstr "Kerro, mitä yritit tehdä ja mitä tapahtui."
+
+msgctxt "Feedback"
+mgsid "Add a screenshot"
+msgstr "Lisää ruutukaappaus"
