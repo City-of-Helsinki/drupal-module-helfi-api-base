@@ -84,7 +84,7 @@ final class PageHooksTest extends KernelTestBase {
 
     putenv('SENTRY_DSN=' . self::DSN);
 
-    $account = $this->createUser([], NULL, FALSE, ['roles' => ['editor']]);
+    $account = $this->createUser([], NULL, FALSE, ['roles' => ['other']]);
     $this->setCurrentUser($account);
 
     $attachments = [
