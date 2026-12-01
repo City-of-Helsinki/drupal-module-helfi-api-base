@@ -26,7 +26,7 @@ class SentryFeedbackSubscriber implements EventSubscriberInterface {
     protected readonly ConfigFactoryInterface $configFactory,
     protected readonly ModuleHandlerInterface $moduleHandler,
     protected readonly EnvironmentResolverInterface $environmentResolver,
-    #[Autowire('csp.policy_helper')]
+    #[Autowire(service: 'csp.policy_helper')]
     protected readonly PolicyHelper $policyHelper,
   ) {
   }
