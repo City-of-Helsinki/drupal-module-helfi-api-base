@@ -46,13 +46,11 @@ final readonly class PageHooks {
       return;
     }
 
-    if ($this->sentryFeedback->access()->isAllowed()) {
-      $attachments['#attached']['library'][] = 'helfi_api_base/sentry-feedback';
-      $attachments['#attached']['drupalSettings']['helfiSentryFeedback'] = [
-        'dsn' => getenv('SENTRY_DSN'),
-        'environment' => getenv('SENTRY_ENVIRONMENT') ?: NULL,
-      ];
-    }
+    $attachments['#attached']['library'][] = 'helfi_api_base/sentry-feedback';
+    $attachments['#attached']['drupalSettings']['helfiSentryFeedback'] = [
+      'dsn' => getenv('SENTRY_DSN'),
+      'environment' => getenv('SENTRY_ENVIRONMENT') ?: NULL,
+    ];
   }
 
 }
