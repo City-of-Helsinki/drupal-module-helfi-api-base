@@ -83,7 +83,7 @@ final class SentryFeedback {
    * Checks whether a DSN is available for the browser client.
    */
   public function hasDsn(): bool {
-    return (bool) (getenv('SENTRY_DSN_PUBLIC') ?: getenv('SENTRY_DSN'));
+    return (bool) getenv('SENTRY_DSN');
   }
 
   /**

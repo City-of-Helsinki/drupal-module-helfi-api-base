@@ -9,4 +9,4 @@ sentry-feedback:
     - core/drupal
     - core/drupalSettings
     - core/once
-    - raven/raven
+    - raven/sentry-browser

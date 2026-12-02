@@ -31,14 +31,20 @@
 
   Drupal.behaviors.helfiSentryFeedback = {
     attach(context) {
-      // Read Sentry at call time: the SDK may load after this file.
       const { Sentry } = window;
-      if (
-        !drupalSettings.raven ||
-        typeof Sentry?.lazyLoadIntegration !== 'function' ||
-        !Sentry.getClient()?.getDsn()
-      ) {
+      const config = drupalSettings.helfiSentryFeedback;
+      if (!config?.dsn || typeof Sentry?.lazyLoadIntegration !== 'function') {
         return;
+      }
+
+      if (!Sentry.getClient()) {
+        Sentry.init({
+          dsn: config.dsn,
+          environment: config.environment ?? undefined,
+          // Feedback only.
+          defaultIntegrations: false,
+          integrations: [],
+        });
       }
 
       // Send the logged-in user's id with feedback and errors.

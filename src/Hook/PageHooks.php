@@ -18,31 +18,6 @@ final readonly class PageHooks {
   ) {}
 
   /**
-   * Implements hook_js_settings_alter().
-   *
-   * @phpstan-param array<mixed> $variables
-   */
-  #[Hook('js_settings_alter', order: Order::Last)]
-  public function jsSettingsAlter(array &$variables): void {
-    // If public dsn is set, no need to do anything, feedback can be sent.
-    if (getenv('SENTRY_DSN_PUBLIC')) {
-      return;
-    }
-
-    $sentryDsn = getenv('SENTRY_DSN');
-    if (
-      $sentryDsn &&
-      $this->sentryFeedback->hasAllowedRole()
-    ) {
-      // Public dsn in not set, we need to use the normal dsn to send feedback.
-      $variables['raven']['options']['dsn'] = $sentryDsn;
-      return;
-    }
-
-    unset($variables['raven']['options']['dsn']);
-  }
-
-  /**
    * Implements hook_page_attachments_alter().
    *
    * @phpstan-param array<mixed> $attachments
@@ -61,27 +36,17 @@ final readonly class PageHooks {
    * @phpstan-param array<mixed> $attachments
    */
   private function handleFeedbackFeatureAttachments(array &$attachments): void {
-    $attachments['#cache']['contexts'][] = 'user.roles';
-
-    $hasDsn = $this->sentryFeedback->hasDsn();
-    $enabled = $this->sentryFeedback->isEnabled();
-    if (!$enabled || !$hasDsn) {
-      return;
-    }
-
-    if ($this->sentryFeedback->hasAllowedRole()) {
+    if (
+      $this->sentryFeedback->hasDsn() &&
+      $this->sentryFeedback->isEnabled() &&
+      $this->sentryFeedback->hasAllowedRole()
+    ) {
       $attachments['#attached']['library'][] = 'helfi_api_base/sentry-feedback';
-      return;
+      $attachments['#attached']['drupalSettings']['helfiSentryFeedback'] = [
+        'dsn' => getenv('SENTRY_DSN'),
+        'environment' => getenv('SENTRY_ENVIRONMENT') ?: NULL,
+      ];
     }
-
-    // Drop Raven's libraries and settings for everyone else.
-    if (isset($attachments['#attached']['library']) && !getenv('SENTRY_DSN_PUBLIC')) {
-      $attachments['#attached']['library'] = array_values(array_filter(
-        $attachments['#attached']['library'],
-        static fn (string $library): bool => !str_starts_with($library, 'raven/'),
-      ));
-    }
-    unset($attachments['#attached']['drupalSettings']['raven']);
   }
 
 }
