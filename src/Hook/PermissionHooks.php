@@ -28,12 +28,7 @@ final readonly class PermissionHooks {
       'super_administrator' => $permissions,
       'editor' => $permissions,
       'content_producer' => $permissions,
-      'daycare_editor' => $permissions,
-      'school_editor' => $permissions,
-      'comprehensive_school_editor' => $permissions,
-      'playground_editor' => $permissions,
       'survey_editor' => $permissions,
-      'news_producer' => $permissions,
     ];
   }
 
