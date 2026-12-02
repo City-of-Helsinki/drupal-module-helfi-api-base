@@ -54,11 +54,11 @@ final class SentryFeedback {
   /**
    * Access callback for the feedback route, menu link and assets.
    */
-  public function access(): AccessResultInterface {
+  public function access(?AccountInterface $account = NULL): AccessResultInterface {
+    $account ??= $this->currentUser;
     $config = $this->configFactory->get('helfi_api_base.features');
     return AccessResult::allowedIf($this->isEnabled() && $this->hasDsn())
       ->andIf(AccessResult::allowedIfHasPermission($this->currentUser, self::PERMISSION))
-      ->addCacheContexts(['user.roles'])
       ->addCacheableDependency($config);
   }
 

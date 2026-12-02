@@ -165,5 +165,4 @@ services:
     tags:
       - { name: page_cache_response_policy }
 
-  Drupal\helfi_api_base\EventSubscriber\SentryFeedbackSubscriber: ~
   Drupal\helfi_api_base\Sentry\SentryFeedback: ~

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Drupal\Tests\helfi_api_base\Kernel\Sentry;
 
 use Drupal\Core\Url;
+use Drupal\Core\Session\AnonymousUserSession;
 use Drupal\helfi_api_base\Sentry\SentryFeedback;
 use Drupal\Tests\helfi_api_base\Kernel\KernelTestBase;
 use Drupal\Tests\user\Traits\UserCreationTrait;
@@ -39,10 +40,10 @@ final class SentryFeedbackTest extends KernelTestBase {
 
     $this->installEntitySchema('user');
     $this->installConfig(['system', 'helfi_api_base']);
-    $this->setSentryEnvironment();
+    putenv('SENTRY_DSN=');
 
     $this->createUser();
-    $this->createRole([], 'editor');
+    $this->createRole([SentryFeedback::PERMISSION], 'editor');
     $this->createRole([], 'other');
 
     $this->config('helfi_api_base.features')
@@ -54,7 +55,7 @@ final class SentryFeedbackTest extends KernelTestBase {
    * {@inheritdoc}
    */
   protected function tearDown(): void {
-    $this->setSentryEnvironment();
+    putenv('SENTRY_DSN=');
     parent::tearDown();
   }
 
@@ -63,7 +64,7 @@ final class SentryFeedbackTest extends KernelTestBase {
    */
   #[DataProvider('accessProvider')]
   public function testAccess(?string $serverDsn, string $role, bool $disabled, bool $expected): void {
-    $this->setSentryEnvironment($serverDsn);
+    putenv('SENTRY_DSN=' . $serverDsn);
     $this->config('helfi_api_base.features')
       ->set('disable_sentry_feedback', $disabled)
       ->save();
@@ -80,6 +81,15 @@ final class SentryFeedbackTest extends KernelTestBase {
   }
 
   /**
+   * Anonymous users never have access.
+   */
+  public function testAnonymousAccess(): void {
+    putenv('SENTRY_DSN=' . self::SERVER_DSN);
+    $this->setCurrentUser(new AnonymousUserSession());
+    $this->assertFalse($this->container->get(SentryFeedback::class)->access()->isAllowed());
+  }
+
+  /**
    * Tests the top-level admin menu link.
    */
   public function testMenuLink(): void {
@@ -91,19 +101,6 @@ final class SentryFeedbackTest extends KernelTestBase {
     $this->assertSame('system.admin', $definition['parent']);
     $this->assertSame('helfi_api_base.sentry_feedback', $definition['route_name']);
     $this->assertContains('js-sentry-feedback', $definition['options']['attributes']['class']);
-  }
-
-  /**
-   * Set sentry environment.
-   *
-   * @param string|null $publicDsn
-   *   The public dsn.
-   * @param string|null $serverDsn
-   *   The non-public dsn.
-   */
-  protected function setSentryEnvironment(?string $publicDsn = NULL, ?string $serverDsn = NULL): void {
-    putenv($publicDsn === NULL ? 'SENTRY_DSN_PUBLIC' : 'SENTRY_DSN_PUBLIC=' . $publicDsn);
-    putenv($serverDsn === NULL ? 'SENTRY_DSN' : 'SENTRY_DSN=' . $serverDsn);
   }
 
   /**

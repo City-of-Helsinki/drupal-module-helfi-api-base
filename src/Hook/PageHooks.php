@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\helfi_api_base\Hook;
 
+use Drupal\Core\Cache\CacheableMetadata;
 use Drupal\Core\Hook\Attribute\Hook;
 use Drupal\helfi_api_base\Sentry\SentryFeedback;
 
@@ -35,6 +36,16 @@ final readonly class PageHooks {
    * @phpstan-param array<mixed> $attachments
    */
   private function handleFeedbackFeatureAttachments(array &$attachments): void {
+    $access = $this->sentryFeedback->access();
+
+    CacheableMetadata::createFromRenderArray($attachments)
+      ->addCacheableDependency($access)
+      ->applyTo($attachments);
+
+    if (!$access->isAllowed()) {
+      return;
+    }
+
     if ($this->sentryFeedback->access()->isAllowed()) {
       $attachments['#attached']['library'][] = 'helfi_api_base/sentry-feedback';
       $attachments['#attached']['drupalSettings']['helfiSentryFeedback'] = [

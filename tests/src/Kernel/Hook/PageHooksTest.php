@@ -42,7 +42,7 @@ final class PageHooksTest extends KernelTestBase {
     $this->installConfig(['system', 'helfi_api_base']);
 
     $this->createUser();
-    $this->createRole([], 'editor');
+    $this->createRole([SentryFeedback::PERMISSION], 'editor');
     $this->createRole([], 'other');
   }
 
