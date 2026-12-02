@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Drupal\helfi_api_base\Hook;
 
 use Drupal\Core\Hook\Attribute\Hook;
-use Drupal\Core\Hook\Order\Order;
 use Drupal\helfi_api_base\Sentry\SentryFeedback;
 
 /**
