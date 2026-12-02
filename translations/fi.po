@@ -74,21 +74,41 @@ msgid "Other"
 msgstr "Muut"
 
 msgctxt "Feedback"
-mgsid "Report a problem"
+msgid "Report a problem"
 msgstr "Ilmoita ongelmasta"
 
 msgctxt "Feedback"
-mgsid "Description"
+msgid "Description"
 msgstr "Kuvaus"
 
 msgctxt "Feedback"
-mgsid "Tell us what you tried to do and what happened."
+msgid "Tell us what you tried to do and what happened."
 msgstr "Kerro, mitä yritit tehdä ja mitä tapahtui."
 
 msgctxt "Feedback"
-mgsid "Add a screenshot"
+msgid "Add a screenshot"
 msgstr "Lisää ruutukaappaus"
 
-msgtxt "Feedback"
+msgctxt "Feedback"
 msgid "Tell us what you tried to do and what happened."
 msgstr "Kerro, mitä yritit tehdä ja mitä tapahtui."
+
+msgctxt "Feedback"
+msgid "Send"
+msgstr "Lähetä"
+
+msgctxt "Feedback"
+msgid "Cancel"
+msgstr "Peruuta"
+
+msgctxt "Feedback"
+msgid "Thank you for your feedback!"
+msgstr "Kiitos palautteestasi!"
+
+msgctxt "Feedback"
+msgid "Required"
+msgstr "Pakollinen"
+
+msgctxt "Feedback"
+msgid "Remove the screenshot"
+msgstr "Poista ruutukaappaus"

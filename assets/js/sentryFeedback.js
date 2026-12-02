@@ -11,15 +11,15 @@
             showBranding: false,
             showName: false,
             showEmail: false,
-            formTitle: Drupal.t('Report a problem', {}, {'context': "Feedback"}),
-            messageLabel: Drupal.t('Description', {}, {'context': "Feedback"}),
-            submitButtonLabel: Drupal.t('Send', {}, {'context': "Feedback"}),
-            cancelButtonLabel: Drupal.t('Cancel', {}, {'context': "Feedback"}),
-            successMessageText: Drupal.t('Thank you for your feedback!', {}, {'context': "Feedback"}),
-            isRequiredLabel: Drupal.t('Required', {}, {'context': "Feedback"}),
-            messagePlaceholder: Drupal.t('Tell us what you tried to do and what happened.', {}, {'context': "Feedback"}),
-            addScreenshotButtonLabel: Drupal.t('Add a screenshot', {}, {'context': "Feedback"}),
-            removeScreenshotButtonLabel: Drupal.t('Remove the screenshot', {}, {'context': "Feedback"})
+            formTitle: Drupal.t('Report a problem', {}, {context: 'Feedback'}),
+            messageLabel: Drupal.t('Description', {}, {context: 'Feedback'}),
+            submitButtonLabel: Drupal.t('Send', {}, {context: 'Feedback'}),
+            cancelButtonLabel: Drupal.t('Cancel', {}, {context: 'Feedback'}),
+            successMessageText: Drupal.t('Thank you for your feedback!', {}, {context: 'Feedback'}),
+            isRequiredLabel: Drupal.t('Required', {}, {context: 'Feedback'}),
+            messagePlaceholder: Drupal.t('Tell us what you tried to do and what happened.', {}, {context: 'Feedback'}),
+            addScreenshotButtonLabel: Drupal.t('Add a screenshot', {}, {context: 'Feedback'}),
+            removeScreenshotButtonLabel: Drupal.t('Remove the screenshot', {}, {context: 'Feedback'})
           });
           Sentry.addIntegration(feedback);
           return feedback;
