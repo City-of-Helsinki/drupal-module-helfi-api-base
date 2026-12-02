@@ -78,6 +78,10 @@ msgid "Report a problem"
 msgstr "Ilmoita ongelmasta"
 
 msgctxt "Feedback"
+msgid "Feedback"
+msgstr "Ilmoita ongelmasta"
+
+msgctxt "Feedback"
 msgid "Description"
 msgstr "Kuvaus"
 

@@ -44,6 +44,7 @@ helfi_api_base.sentry_feedback:
   defaults:
     _controller: 'Drupal\helfi_api_base\Sentry\SentryFeedback::build'
     _title: 'Feedback'
+    _title_context: 'Feedback'
   requirements:
     _custom_access: 'Drupal\helfi_api_base\Sentry\SentryFeedback::access'
   options:
