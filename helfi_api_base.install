@@ -278,9 +278,11 @@ function helfi_api_base_update_11000(): void {
     return;
   }
 
-  $service = \Drupal::service(FeatureManager::class);
-  $feedback = FeatureManager::DISABLE_SENTRY_FEEDBACK;
-  if (!$service->isEnabled($feedback)) {
-    $service->enableFeature($feedback);
+  $config = \Drupal::configFactory()->getEditable('helfi_api_base.features');
+  if (
+    $config->get(FeatureManager::DISABLE_SENTRY_FEEDBACK) === NULL ||
+    $config->get(FeatureManager::DISABLE_SENTRY_FEEDBACK) === TRUE
+  ) {
+    $config->set(FeatureManager::DISABLE_SENTRY_FEEDBACK, FALSE)->save();
   }
 }
