@@ -10,7 +10,7 @@ use Drupal\helfi_api_base\Sentry\SentryFeedback;
 /**
  * Permission hook implementations for api base.
  */
-class PermissionsHooks {
+class PermissionHooks {
 
   /**
    * Implements hook_platform_config_grant_permissions().
