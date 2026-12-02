@@ -63,8 +63,8 @@ final class SentryFeedbackTest extends KernelTestBase {
    * Tests the access check and the route that uses it.
    */
   #[DataProvider('accessProvider')]
-  public function testAccess(?string $publicDsn, ?string $serverDsn, string $role, bool $disabled, bool $expected): void {
-    $this->setSentryEnvironment($publicDsn, $serverDsn);
+  public function testAccess(?string $serverDsn, string $role, bool $disabled, bool $expected): void {
+    $this->setSentryEnvironment($serverDsn);
     $this->config('helfi_api_base.features')
       ->set('disable_sentry_feedback', $disabled)
       ->save();
@@ -110,17 +110,15 @@ final class SentryFeedbackTest extends KernelTestBase {
   /**
    * Data provider for access tests.
    *
-   * @return array<string, array{string|null, string|null, string, bool, bool}>
-   *   Public DSN, DSN, role, feature disabled and expected access.
+   * @return array<string, array{string|null, string, bool, bool}>
+   *   DSN, role, feature disabled and expected access.
    */
   public static function accessProvider(): array {
     return [
-      'public dsn, feedback role' => [self::PUBLIC_DSN, NULL, 'editor', FALSE, TRUE],
-      'php dsn only, feedback role' => [NULL, self::SERVER_DSN, 'editor', FALSE, TRUE],
-      'both dsns, feedback role' => [self::PUBLIC_DSN, self::SERVER_DSN, 'editor', FALSE, TRUE],
-      'no dsn' => [NULL, NULL, 'editor', FALSE, FALSE],
-      'other role' => [self::PUBLIC_DSN, self::SERVER_DSN, 'other', FALSE, FALSE],
-      'feature disabled' => [self::PUBLIC_DSN, self::SERVER_DSN, 'editor', TRUE, FALSE],
+      'dsn set, feedback role' => [self::SERVER_DSN, 'editor', FALSE, TRUE],
+      'no dsn' => [NULL, 'editor', FALSE, FALSE],
+      'other role' => [self::SERVER_DSN, 'other', FALSE, FALSE],
+      'feature disabled' => [self::SERVER_DSN, 'editor', TRUE, FALSE],
     ];
   }
 
