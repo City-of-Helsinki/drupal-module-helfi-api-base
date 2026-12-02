@@ -85,7 +85,7 @@ class FeatureManagerTest extends KernelTestBase {
       FeatureManager::USER_EXPIRE => TRUE,
       FeatureManager::USER_DELETE => TRUE,
       FeatureManager::USE_MOCK_RESPONSES => FALSE,
-      FeatureManager::DISABLE_SENTRY_FEEDBACK => TRUE
+      FeatureManager::DISABLE_SENTRY_FEEDBACK => TRUE,
     ], $features);
   }
 
