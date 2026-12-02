@@ -60,7 +60,7 @@ class ServiceMapTest extends KernelTestBase {
     $client = $this->prophesize(ClientInterface::class);
     $client->request('GET', 'search/', Argument::withEntry(RequestOptions::TIMEOUT, 5))
       ->shouldBeCalled()
-      ->willReturn(new Response(body: json_encode([
+      ->willReturn(new Response(body: (string) json_encode([
         'results' => [
           [
             'name' => ['fi' => 'Kotikatu 1'],
