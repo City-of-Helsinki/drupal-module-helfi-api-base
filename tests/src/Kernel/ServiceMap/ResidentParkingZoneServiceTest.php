@@ -18,7 +18,6 @@ use GuzzleHttp\Psr7\Response;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
-use Psr\Log\NullLogger;
 
 /**
  * Test parking zone service.
@@ -38,7 +37,6 @@ class ResidentParkingZoneServiceTest extends KernelTestBase {
       new ServiceMap(
         $httpClient,
         $this->container->get(LanguageManagerInterface::class),
-        new NullLogger(),
       ),
       $this->container->get(LanguageManagerInterface::class),
     );

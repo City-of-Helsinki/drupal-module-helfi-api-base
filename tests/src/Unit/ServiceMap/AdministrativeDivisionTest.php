@@ -15,7 +15,6 @@ use GuzzleHttp\Psr7\Response;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
-use Psr\Log\NullLogger;
 
 /**
  * Tests the Servicemap administrative division lookups.
@@ -111,7 +110,7 @@ class AdministrativeDivisionTest extends UnitTestCase {
    *   The service.
    */
   private function createServiceMap(ClientInterface $client): ServiceMap {
-    return new ServiceMap($client, $this->createMock(LanguageManagerInterface::class), new NullLogger());
+    return new ServiceMap($client, $this->createMock(LanguageManagerInterface::class));
   }
 
 }

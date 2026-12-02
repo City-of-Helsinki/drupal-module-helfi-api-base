@@ -961,15 +961,9 @@ parameters:
 			path: tests/src/Kernel/Plugin/Filter/LinkConverterTest.php
 
 		-
-			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertInstanceOf\(\) with ''Drupal\\\\helfi_api_base\\\\ServiceMap\\\\DTO\\\\Address'' and null will always evaluate to false\.$#'
-			identifier: method.impossibleType
-			count: 1
-			path: tests/src/Kernel/ServiceMap/ServiceMapTest.php
-
-		-
 			message: '#^Parameter \$body of class GuzzleHttp\\Psr7\\Response constructor expects Psr\\Http\\Message\\StreamInterface\|resource\|string\|null, string\|false given\.$#'
 			identifier: argument.type
-			count: 2
+			count: 1
 			path: tests/src/Kernel/ServiceMap/ServiceMapTest.php
 
 		-

@@ -6,16 +6,12 @@ namespace Drupal\helfi_api_base\ServiceMap;
 
 use Drupal\Core\Language\LanguageManagerInterface;
 use Drupal\Core\StringTranslation\StringTranslationTrait;
-use Drupal\Core\Utility\Error;
 use Drupal\helfi_api_base\ServiceMap\DTO\Address;
 use Drupal\helfi_api_base\ServiceMap\DTO\Location;
 use Drupal\helfi_api_base\ServiceMap\DTO\StreetName;
 use GuzzleHttp\ClientInterface;
-use GuzzleHttp\Exception\ConnectException;
 use GuzzleHttp\Exception\GuzzleException;
 use GuzzleHttp\RequestOptions;
-use Psr\Log\LoggerInterface;
-use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 /**
  * Class for interacting with Servicemap API.
@@ -41,8 +37,6 @@ final class ServiceMap implements ServiceMapInterface {
   public function __construct(
     private readonly ClientInterface $client,
     private readonly LanguageManagerInterface $languageManager,
-    #[Autowire(service: 'logger.channel.helfi_api_base')]
-    private readonly LoggerInterface $logger,
   ) {
   }
 
@@ -90,6 +84,38 @@ final class ServiceMap implements ServiceMapInterface {
       'type' => $type,
       'page_size' => $pageSize,
     ], $timeout);
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function search(string $address, int $limit = 1) : array {
+    $result = $this->request('search/', [
+      RequestOptions::QUERY => [
+        'format' => 'json',
+        'municipality' => 'helsinki',
+        'page_size' => $limit,
+        'q' => $this->sanitizeAddress($address),
+        'type' => 'address',
+        'language' => $this->languageManager->getCurrentLanguage()->getId(),
+      ],
+      RequestOptions::TIMEOUT => self::TIMEOUT,
+    ]);
+
+    $addresses = [];
+    foreach ($result['results'] ?? [] as $row) {
+      try {
+        $addresses[] = new Address(
+          StreetName::createFromArray((array) ($row['name'] ?? [])),
+          Location::createFromArray((array) ($row['location'] ?? [])),
+        );
+      }
+      // An address without a name or a location is skipped.
+      catch (\InvalidArgumentException) {
+      }
+    }
+
+    return $addresses;
   }
 
   /**
@@ -157,65 +183,6 @@ final class ServiceMap implements ServiceMapInterface {
     }
 
     return $data;
-  }
-
-  /**
-   * {@inheritdoc}
-   */
-  public function search(string $address, int $limit = 1) : array {
-    $result = $this->request('search/', [
-      RequestOptions::QUERY => [
-        'format' => 'json',
-        'municipality' => 'helsinki',
-        'page_size' => $limit,
-        'q' => $this->sanitizeAddress($address),
-        'type' => 'address',
-        'language' => $this->languageManager->getCurrentLanguage()->getId(),
-      ],
-      RequestOptions::TIMEOUT => self::TIMEOUT,
-    ]);
-
-    $addresses = [];
-    foreach ($result['results'] ?? [] as $row) {
-      try {
-        $addresses[] = new Address(
-          StreetName::createFromArray((array) ($row['name'] ?? [])),
-          Location::createFromArray((array) ($row['location'] ?? [])),
-        );
-      }
-      // An address without a name or a location is skipped.
-      catch (\InvalidArgumentException) {
-      }
-    }
-
-    return $addresses;
-  }
-
-  /**
-   * {@inheritdoc}
-   */
-  public function query(string $address, int $page_size = 1) : array {
-    @trigger_error('Drupal\\helfi_api_base\\ServiceMap\\ServiceMap::query() is deprecated. Use ::search() instead.', E_USER_DEPRECATED);
-
-    try {
-      return $this->search($address, $page_size);
-    }
-    catch (ServiceMapException $e) {
-      // Don't log the connection errors, like timeouts. The API is expected
-      // to be slow or unavailable at times.
-      if (!$e->getPrevious() instanceof ConnectException) {
-        Error::logException($this->logger, $e);
-      }
-
-      return [];
-    }
-  }
-
-  /**
-   * {@inheritdoc}
-   */
-  public function getAddressData(string $address) : ?Address {
-    return $this->query($address)[0] ?? NULL;
   }
 
 }
