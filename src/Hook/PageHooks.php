@@ -35,11 +35,7 @@ final readonly class PageHooks {
    * @phpstan-param array<mixed> $attachments
    */
   private function handleFeedbackFeatureAttachments(array &$attachments): void {
-    if (
-      $this->sentryFeedback->hasDsn() &&
-      $this->sentryFeedback->isEnabled() &&
-      $this->sentryFeedback->hasAllowedRole()
-    ) {
+    if ($this->sentryFeedback->access()->isAllowed()) {
       $attachments['#attached']['library'][] = 'helfi_api_base/sentry-feedback';
       $attachments['#attached']['drupalSettings']['helfiSentryFeedback'] = [
         'dsn' => getenv('SENTRY_DSN'),

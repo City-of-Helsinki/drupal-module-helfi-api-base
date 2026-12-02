@@ -20,7 +20,6 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 final class SentryFeedbackTest extends KernelTestBase {
   use UserCreationTrait;
 
-  private const PUBLIC_DSN = 'https://public@sentry.example.com/1';
   private const SERVER_DSN = 'https://server@sentry.example.com/2';
 
   /**

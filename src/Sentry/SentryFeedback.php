@@ -20,18 +20,9 @@ final class SentryFeedback {
   use StringTranslationTrait;
 
   /**
-   * Roles which can send feedback.
+   * The permission.
    */
-  public const array ALLOWED_ROLES = [
-    'admin',
-    'super_administrator',
-    'editor',
-    'content_producer',
-    'daycare_editor',
-    'school_editor',
-    'comprehensive_school_editor',
-    'playground_editor',
-  ];
+  public const string PERMISSION = 'send sentry feedback';
 
   public function __construct(
     private readonly ConfigFactoryInterface $configFactory,
@@ -61,26 +52,18 @@ final class SentryFeedback {
   }
 
   /**
-   * Access callback for the feedback route and menu link.
+   * Access callback for the feedback route, menu link and assets.
    */
   public function access(): AccessResultInterface {
-    return AccessResult::allowedIf(
-      $this->isEnabled() &&
-      $this->hasDsn() &&
-      $this->hasAllowedRole()
-    )
-      ->addCacheContexts(['user.roles']);
+    $config = $this->configFactory->get('helfi_api_base.features');
+    return AccessResult::allowedIf($this->isEnabled() && $this->hasDsn())
+      ->andIf(AccessResult::allowedIfHasPermission($this->currentUser, self::PERMISSION))
+      ->addCacheContexts(['user.roles'])
+      ->addCacheableDependency($config);
   }
 
   /**
-   * Checks whether the account has one of the feedback roles.
-   */
-  public function hasAllowedRole(): bool {
-    return (bool) array_intersect($this->currentUser->getRoles(), self::ALLOWED_ROLES);
-  }
-
-  /**
-   * Checks whether a DSN is available for the browser client.
+   * Checks whether a DSN is available.
    */
   public function hasDsn(): bool {
     return (bool) getenv('SENTRY_DSN');
