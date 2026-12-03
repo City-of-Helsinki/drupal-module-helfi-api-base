@@ -75,7 +75,12 @@ function helfi_api_base_schema(): array {
         'description' => 'Primary Key: Unique record ID.',
       ],
       'created_at' => [
+        // The field has no generic type, so every database driver needs its
+        // own. The value is a 'Y-m-d H:i:s' string, which SQLite compares
+        // correctly as text.
         'mysql_type' => 'timestamp',
+        'pgsql_type' => 'timestamp',
+        'sqlite_type' => 'text',
         'not null' => TRUE,
         'description' => 'Timestamp when the record was created.',
         'default' => '2023-06-28 12:00:00',
