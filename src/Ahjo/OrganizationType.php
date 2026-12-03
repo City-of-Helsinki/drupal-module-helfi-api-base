@@ -47,7 +47,7 @@ enum OrganizationType: int {
       self::SECTOR => new TranslatableMarkup('Sector', [], ['context' => 'Organisation type']),
       self::BUREAU => new TranslatableMarkup('Bureau', [], ['context' => 'Organisation type']),
       self::DEPARTMENT => new TranslatableMarkup('Department', [], ['context' => 'Organisation type']),
-      self::OFFICE_HOLDER => new TranslatableMarkup('Office holder', [], ['context' => 'Organisation type']),
+      self::OFFICE_HOLDER => new TranslatableMarkup('Public official', [], ['context' => 'Organisation type']),
       self::CITY => new TranslatableMarkup('City', [], ['context' => 'Organisation type']),
       self::UNIT => new TranslatableMarkup('Unit', [], ['context' => 'Organisation type']),
       self::WORKING_COMMITTEE => new TranslatableMarkup('Working committee', [], ['context' => 'Organisation type']),
@@ -55,6 +55,26 @@ enum OrganizationType: int {
       self::TRUSTEE => new TranslatableMarkup('Trustee', [], ['context' => 'Organisation type']),
       self::TEAM => new TranslatableMarkup('Team', [], ['context' => 'Organisation type']),
       self::UNKNOWN => new TranslatableMarkup('Unknown', [], ['context' => 'Organisation type']),
+    };
+  }
+
+  /**
+   * Get label for a group of policymakers of this type.
+   *
+   * @return \Drupal\Core\StringTranslation\TranslatableMarkup|null
+   *   The label, or NULL if the type has no group label.
+   */
+  public function getPluralLabel(): ?TranslatableMarkup {
+    $options = ['context' => 'Organisation type'];
+
+    return match ($this) {
+      self::COUNCIL => new TranslatableMarkup('City council', options: $options),
+      self::BOARD => new TranslatableMarkup('City board', options: $options),
+      self::OFFICE_HOLDER => new TranslatableMarkup('Public officials', options: $options),
+      self::TRUSTEE => new TranslatableMarkup('Elected official decisionmakers', options: $options),
+      self::COMMITTEE, self::DIVISION => new TranslatableMarkup('Committees and boards', options: $options),
+      self::WORKING_COMMITTEE => new TranslatableMarkup('Working groups and advisory boards', options: $options),
+      default => NULL,
     };
   }
 

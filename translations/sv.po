@@ -72,3 +72,31 @@ msgstr "Förtroendevalda"
 msgctxt "Organisation type"
 msgid "Other"
 msgstr "Övriga"
+
+msgctxt "Organisation type"
+msgid "Public official"
+msgstr "Tjänsteinnehavare"
+
+msgctxt "Organisation type"
+msgid "City council"
+msgstr "Stadsfullmäktige"
+
+msgctxt "Organisation type"
+msgid "City board"
+msgstr "Stadsstyrelsen"
+
+msgctxt "Organisation type"
+msgid "Public officials"
+msgstr "Tjänsteinnehavare"
+
+msgctxt "Organisation type"
+msgid "Elected official decisionmakers"
+msgstr "Förtroendevalda tjänsteinnehavare"
+
+msgctxt "Organisation type"
+msgid "Committees and boards"
+msgstr "Nämnder och direktioner"
+
+msgctxt "Organisation type"
+msgid "Working groups and advisory boards"
+msgstr "Kommittéer och kommissioner"

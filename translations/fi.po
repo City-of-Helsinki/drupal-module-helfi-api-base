@@ -72,3 +72,31 @@ msgstr "Luottamushenkilöt"
 msgctxt "Organisation type"
 msgid "Other"
 msgstr "Muut"
+
+msgctxt "Organisation type"
+msgid "Public official"
+msgstr "Viranhaltija"
+
+msgctxt "Organisation type"
+msgid "City council"
+msgstr "Kaupunginvaltuusto"
+
+msgctxt "Organisation type"
+msgid "City board"
+msgstr "Kaupunginhallitus"
+
+msgctxt "Organisation type"
+msgid "Public officials"
+msgstr "Viranhaltijat"
+
+msgctxt "Organisation type"
+msgid "Elected official decisionmakers"
+msgstr "Luottamushenkilöpäättäjät"
+
+msgctxt "Organisation type"
+msgid "Committees and boards"
+msgstr "Lautakunnat ja johtokunnat"
+
+msgctxt "Organisation type"
+msgid "Working groups and advisory boards"
+msgstr "Toimikunnat ja neuvottelukunnat"
