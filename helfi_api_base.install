@@ -9,6 +9,8 @@ declare(strict_types=1);
 
 use Drupal\Core\Config\FileStorage;
 use Drupal\Core\Extension\ModuleInstallerInterface;
+use Drupal\helfi_api_base\Environment\ActiveProjectRoles;
+use Drupal\helfi_api_base\Environment\ProjectRoleEnum;
 use Drupal\helfi_api_base\Features\FeatureManager;
 
 /**
@@ -261,4 +263,26 @@ function helfi_api_base_update_9032(): void {
     'size' => 'medium',
     'description' => 'JSON data for this event',
   ]);
+}
+
+/**
+ * UHF-13862 Sentry feedback.
+ */
+function helfi_api_base_update_11000(): void {
+  if (!\Drupal::moduleHandler()->moduleExists('raven')) {
+    return;
+  }
+
+  $activeProjectRoles = \Drupal::service(ActiveProjectRoles::class);
+  if (!$activeProjectRoles->hasRole(ProjectRoleEnum::Core)) {
+    return;
+  }
+
+  $config = \Drupal::configFactory()->getEditable('helfi_api_base.features');
+  if (
+    $config->get(FeatureManager::DISABLE_SENTRY_FEEDBACK) === NULL ||
+    $config->get(FeatureManager::DISABLE_SENTRY_FEEDBACK) === TRUE
+  ) {
+    $config->set(FeatureManager::DISABLE_SENTRY_FEEDBACK, FALSE)->save();
+  }
 }

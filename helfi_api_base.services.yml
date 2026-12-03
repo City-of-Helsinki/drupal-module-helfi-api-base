@@ -164,3 +164,5 @@ services:
     public: false
     tags:
       - { name: page_cache_response_policy }
+
+  Drupal\helfi_api_base\Sentry\SentryFeedback: ~

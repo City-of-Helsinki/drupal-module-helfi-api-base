@@ -9,11 +9,12 @@ namespace Drupal\helfi_api_base\Features;
  */
 interface FeatureManagerInterface {
 
-  public const USE_MOCK_RESPONSES = 'use_mock_responses';
-  public const DISABLE_USER_PASSWORD = 'disable_user_password';
-  public const USER_EXPIRE = 'user_expire';
-  public const USER_DELETE = 'user_delete';
-  public const DISABLE_EMAIL_SENDING = 'disable_email_sending';
+  public const string USE_MOCK_RESPONSES = 'use_mock_responses';
+  public const string DISABLE_USER_PASSWORD = 'disable_user_password';
+  public const string USER_EXPIRE = 'user_expire';
+  public const string USER_DELETE = 'user_delete';
+  public const string DISABLE_EMAIL_SENDING = 'disable_email_sending';
+  public const string DISABLE_SENTRY_FEEDBACK = 'disable_sentry_feedback';
 
   /**
    * Enables the given feature.
