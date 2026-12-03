@@ -30,7 +30,7 @@ class OrganizationTypeTest extends UnitTestCase {
     $expected = [
       OrganizationType::COUNCIL,
       OrganizationType::BOARD,
-      OrganizationType::OFFICE_HOLDER,
+      OrganizationType::PUBLIC_OFFICIAL,
       OrganizationType::TRUSTEE,
       OrganizationType::COMMITTEE,
       OrganizationType::DIVISION,
