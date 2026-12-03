@@ -100,3 +100,47 @@ msgstr "Lautakunnat ja johtokunnat"
 msgctxt "Organisation type"
 msgid "Working groups and advisory boards"
 msgstr "Toimikunnat ja neuvottelukunnat"
+
+msgctxt "Feedback"
+msgid "Report a problem"
+msgstr "Ilmoita ongelmasta"
+
+msgctxt "Feedback"
+msgid "Feedback"
+msgstr "Ilmoita ongelmasta"
+
+msgctxt "Feedback"
+msgid "Description"
+msgstr "Kuvaus"
+
+msgctxt "Feedback"
+msgid "Tell us what you tried to do and what happened."
+msgstr "Kerro, mitä yritit tehdä ja mitä tapahtui."
+
+msgctxt "Feedback"
+msgid "Add a screenshot"
+msgstr "Lisää ruutukaappaus"
+
+msgctxt "Feedback"
+msgid "Tell us what you tried to do and what happened."
+msgstr "Kerro, mitä yritit tehdä ja mitä tapahtui."
+
+msgctxt "Feedback"
+msgid "Send"
+msgstr "Lähetä"
+
+msgctxt "Feedback"
+msgid "Cancel"
+msgstr "Peruuta"
+
+msgctxt "Feedback"
+msgid "Thank you for your feedback!"
+msgstr "Kiitos palautteestasi!"
+
+msgctxt "Feedback"
+msgid "Required"
+msgstr "Pakollinen"
+
+msgctxt "Feedback"
+msgid "Remove the screenshot"
+msgstr "Poista ruutukaappaus"

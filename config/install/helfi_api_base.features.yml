@@ -3,3 +3,4 @@ user_expire: true
 user_delete: true
 disable_email_sending: true
 use_mock_responses: false
+disable_sentry_feedback: true

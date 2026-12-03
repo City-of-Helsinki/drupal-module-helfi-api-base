@@ -38,3 +38,14 @@ helfi_api_base.location_autocomplete:
     _controller: '\Drupal\helfi_api_base\ServiceMap\Controller\AutocompleteController::addressSuggestions'
   requirements:
     _permission: 'access content'
+
+helfi_api_base.sentry_feedback:
+  path: '/admin/sentry-feedback'
+  defaults:
+    _controller: 'Drupal\helfi_api_base\Sentry\SentryFeedback::build'
+    _title: 'Feedback'
+    _title_context: 'Feedback'
+  requirements:
+    _custom_access: 'Drupal\helfi_api_base\Sentry\SentryFeedback::access'
+  options:
+    _admin_route: TRUE
