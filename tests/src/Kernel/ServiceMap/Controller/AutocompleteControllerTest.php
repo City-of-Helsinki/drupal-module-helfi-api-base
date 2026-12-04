@@ -10,10 +10,10 @@ use Drupal\Tests\helfi_api_base\Traits\ApiTestTrait;
 use GuzzleHttp\Exception\ConnectException;
 use GuzzleHttp\Psr7\Request as GuzzleRequest;
 use GuzzleHttp\Psr7\Response;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use Symfony\Component\HttpFoundation\Request;
-use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 
 /**
  * Kernel test for AutocompleteController.
@@ -64,13 +64,37 @@ class AutocompleteControllerTest extends KernelTestBase {
   }
 
   /**
-   * Tests that the q parameter is required.
+   * Tests that a missing or unsearchable query is rejected without a request.
+   *
+   * @param array<string, string> $query
+   *   The request query.
    */
-  public function testMissingQuery() : void {
-    $this->expectException(BadRequestHttpException::class);
+  #[DataProvider('invalidQueryProvider')]
+  public function testInvalidQuery(array $query) : void {
+    // The mock client throws if Servicemap is queried.
+    $this->setupMockHttpClient([]);
 
-    AutocompleteController::create($this->container)
-      ->addressSuggestions(new Request());
+    $response = AutocompleteController::create($this->container)
+      ->addressSuggestions(new Request($query));
+
+    $this->assertSame(400, $response->getStatusCode());
+    $this->assertSame('[]', $response->getContent());
+  }
+
+  /**
+   * Data provider for testInvalidQuery().
+   *
+   * @return array<string, array{array<string, string>}>
+   *   The test data.
+   */
+  public static function invalidQueryProvider() : array {
+    return [
+      'missing' => [[]],
+      'empty' => [['q' => '']],
+      'only invalid characters' => [['q' => '!!??']],
+      'only spaces' => [['q' => '   ']],
+      'invalid utf-8' => [['q' => "\xff"]],
+    ];
   }
 
   /**

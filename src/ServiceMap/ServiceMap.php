@@ -90,12 +90,19 @@ final class ServiceMap implements ServiceMapInterface {
    * {@inheritdoc}
    */
   public function search(string $address, int $limit = 1) : array {
+    $query = trim((string) $this->sanitizeAddress($address));
+
+    // Servicemap rejects an empty query.
+    if ($query === '') {
+      throw new ServiceMapException('The address has no searchable characters.');
+    }
+
     $result = $this->request('search/', [
       RequestOptions::QUERY => [
         'format' => 'json',
         'municipality' => 'helsinki',
         'page_size' => $limit,
-        'q' => $this->sanitizeAddress($address),
+        'q' => $query,
         'type' => 'address',
         'language' => $this->languageManager->getCurrentLanguage()->getId(),
       ],
