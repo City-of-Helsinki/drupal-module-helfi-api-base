@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\helfi_api_base\Kernel\ServiceMap;
 
+use Drupal\Core\Language\LanguageManagerInterface;
 use Drupal\helfi_api_base\ServiceMap\ResidentParkingZoneService;
+use Drupal\helfi_api_base\ServiceMap\ServiceMap;
+use Drupal\helfi_api_base\ServiceMap\ServiceMapException;
 use Drupal\helfi_api_base\ServiceMap\DTO\Location;
 use Drupal\KernelTests\KernelTestBase;
 use Drupal\Tests\helfi_api_base\Traits\ApiTestTrait;
@@ -31,8 +34,11 @@ class ResidentParkingZoneServiceTest extends KernelTestBase {
    */
   private function createService(ClientInterface $httpClient): ResidentParkingZoneService {
     return new ResidentParkingZoneService(
-      $httpClient,
-      $this->container->get('language_manager'),
+      new ServiceMap(
+        $httpClient,
+        $this->container->get(LanguageManagerInterface::class),
+      ),
+      $this->container->get(LanguageManagerInterface::class),
     );
   }
 
@@ -116,14 +122,14 @@ class ResidentParkingZoneServiceTest extends KernelTestBase {
   }
 
   /**
-   * A failed lookup throws the HTTP client exception.
+   * A failed lookup throws.
    */
   public function testThrowsWhenLookupFails(): void {
     $httpClient = $this->createMockHttpClient([
       new ConnectException('Timeout', new Request('GET', 'https://example.com')),
     ]);
 
-    $this->expectException(ConnectException::class);
+    $this->expectException(ServiceMapException::class);
     $this->createService($httpClient)
       ->getParkingZone(new Location(60.18, 24.94, 'Point'));
   }
@@ -156,6 +162,34 @@ class ResidentParkingZoneServiceTest extends KernelTestBase {
     $this->assertCount(2, $history);
     $this->assertStringContainsString('type=resident_parking_zone', $history[0]['request']->getUri()->getQuery());
     $this->assertEquals($nextPage, (string) $history[1]['request']->getUri(), 'The next page is requested with its own query.');
+  }
+
+  /**
+   * A failed zone name listing throws.
+   */
+  public function testParkingZoneNamesFailure(): void {
+    $service = $this->createService($this->createMockHttpClient([
+      new ConnectException('Timeout', new Request('GET', 'https://example.com')),
+    ]));
+
+    $this->expectException(ServiceMapException::class);
+    $service->getParkingZoneNames();
+  }
+
+  /**
+   * An invalid page throws even when the earlier pages were valid.
+   */
+  public function testInvalidLaterPage(): void {
+    $service = $this->createService($this->createMockHttpClient([
+      new Response(200, body: (string) json_encode([
+        'next' => 'https://example.com/next-page',
+        'results' => [['name' => ['fi' => 'A']]],
+      ])),
+      new Response(200, body: 'nope'),
+    ]));
+
+    $this->expectException(ServiceMapException::class);
+    $service->getParkingZoneNames();
   }
 
 }

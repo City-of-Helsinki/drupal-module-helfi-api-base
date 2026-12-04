@@ -8,8 +8,6 @@ use Drupal\Core\Language\LanguageManagerInterface;
 use Drupal\Core\Url;
 use Drupal\helfi_api_base\ServiceMap\DTO\ParkingZone;
 use Drupal\helfi_api_base\ServiceMap\DTO\Location;
-use GuzzleHttp\ClientInterface;
-use GuzzleHttp\RequestOptions;
 
 /**
  * Resolves resident parking zones from the Servicemap API.
@@ -18,8 +16,6 @@ use GuzzleHttp\RequestOptions;
  * backend.
  */
 final class ResidentParkingZoneService implements ResidentParkingZoneServiceInterface {
-
-  private const API_URL = 'https://api.hel.fi/servicemap/v2/administrative_division/';
 
   private const EMBED_BASE_URL = 'https://palvelukartta.hel.fi';
 
@@ -33,7 +29,7 @@ final class ResidentParkingZoneService implements ResidentParkingZoneServiceInte
   private const BBOX_PADDING = 0.03;
 
   public function __construct(
-    private readonly ClientInterface $httpClient,
+    private readonly ServiceMapInterface $serviceMap,
     private readonly LanguageManagerInterface $languageManager,
   ) {
   }
@@ -42,17 +38,8 @@ final class ResidentParkingZoneService implements ResidentParkingZoneServiceInte
    * {@inheritdoc}
    */
   public function getParkingZone(Location $location): ?ParkingZone {
-    $response = $this->httpClient->request('GET', self::API_URL, [
-      RequestOptions::QUERY => [
-        'type' => self::DIVISION_TYPE,
-        'lat' => $location->lat,
-        'lon' => $location->lon,
-        'geometry' => 'true',
-      ],
-      RequestOptions::TIMEOUT => 3,
-    ]);
+    $result = $this->serviceMap->getDivisions($location, [self::DIVISION_TYPE], geometry: TRUE, timeout: 3)[0] ?? NULL;
 
-    $result = json_decode((string) $response->getBody(), TRUE)['results'][0] ?? NULL;
     if (!$result) {
       return NULL;
     }
@@ -79,28 +66,11 @@ final class ResidentParkingZoneService implements ResidentParkingZoneServiceInte
    */
   public function getParkingZoneNames(): array {
     $names = [];
-    $url = self::API_URL;
-    $options = [
-      RequestOptions::QUERY => [
-        'type' => self::DIVISION_TYPE,
-        'page_size' => 20,
-      ],
-      RequestOptions::TIMEOUT => 10,
-    ];
 
-    while ($url) {
-      $response = $this->httpClient->request('GET', $url, $options);
-      $data = json_decode((string) $response->getBody(), TRUE);
-
-      foreach ($data['results'] ?? [] as $result) {
-        if (!empty($result['name']['fi'])) {
-          $names[] = (string) $result['name']['fi'];
-        }
+    foreach ($this->serviceMap->getAllDivisions(self::DIVISION_TYPE, timeout: 10) as $result) {
+      if (!empty($result['name']['fi'])) {
+        $names[] = (string) $result['name']['fi'];
       }
-
-      $url = $data['next'] ?? NULL;
-      // The next page URL holds the query.
-      unset($options[RequestOptions::QUERY]);
     }
 
     return $names;

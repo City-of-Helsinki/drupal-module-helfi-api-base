@@ -21,7 +21,7 @@ interface ResidentParkingZoneServiceInterface {
    * @return \Drupal\helfi_api_base\ServiceMap\DTO\ParkingZone|null
    *   The parking zone, or NULL when the location has no resident parking zone.
    *
-   * @throws \GuzzleHttp\Exception\GuzzleException
+   * @throws \Drupal\helfi_api_base\ServiceMap\ServiceMapException
    */
   public function getParkingZone(Location $location): ?ParkingZone;
 
@@ -31,7 +31,7 @@ interface ResidentParkingZoneServiceInterface {
    * @return string[]
    *   The parking zone names in Finnish.
    *
-   * @throws \GuzzleHttp\Exception\GuzzleException
+   * @throws \Drupal\helfi_api_base\ServiceMap\ServiceMapException
    */
   public function getParkingZoneNames(): array;
 

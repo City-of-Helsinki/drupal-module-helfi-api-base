@@ -6,27 +6,26 @@ namespace Drupal\Tests\helfi_api_base\Kernel\ServiceMap;
 
 use Drupal\Core\Language\LanguageManagerInterface;
 use Drupal\helfi_api_base\ServiceMap\DTO\Address;
+use Drupal\helfi_api_base\ServiceMap\DTO\Location;
 use Drupal\helfi_api_base\ServiceMap\ServiceMap;
-use Drupal\KernelTests\KernelTestBase;
+use Drupal\helfi_api_base\ServiceMap\ServiceMapException;
+use Drupal\Tests\helfi_api_base\Kernel\KernelTestBase;
 use Drupal\Tests\helfi_api_base\Traits\ApiTestTrait;
-use GuzzleHttp\ClientInterface;
-use GuzzleHttp\Exception\ClientException;
 use GuzzleHttp\Exception\ConnectException;
+use GuzzleHttp\Exception\GuzzleException;
+use GuzzleHttp\Psr7\Request;
 use GuzzleHttp\Psr7\Response;
-use GuzzleHttp\RequestOptions;
-use Prophecy\Argument;
-use Prophecy\PhpUnit\ProphecyTrait;
-use Prophecy\Prophecy\ObjectProphecy;
-use Psr\Http\Message\RequestInterface;
-use Psr\Log\LoggerInterface;
-use Psr\Log\LogLevel;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests linked events helper service.
  */
+#[Group('helfi_api_base')]
+#[RunTestsInSeparateProcesses]
 class ServiceMapTest extends KernelTestBase {
 
-  use ProphecyTrait;
   use ApiTestTrait;
 
   /**
@@ -34,159 +33,154 @@ class ServiceMapTest extends KernelTestBase {
    */
   protected static $modules = [
     'system',
-    'diff',
-    'helfi_api_base',
   ];
 
   /**
-   * Gets the SUT.
-   *
-   * @param \Prophecy\Prophecy\ObjectProphecy<\GuzzleHttp\ClientInterface> $client
-   *   The client mock.
-   * @param \Prophecy\Prophecy\ObjectProphecy<\Psr\Log\LoggerInterface> $logger
-   *   The logger mock.
-   *
-   * @return \Drupal\helfi_api_base\ServiceMap\ServiceMap
-   *   The SUT.
+   * Tests search().
    */
-  private function getSut(ObjectProphecy $client, ObjectProphecy $logger) : ServiceMap {
-    $sut = new ServiceMap(
-      $client->reveal(),
-      $this->container->get(LanguageManagerInterface::class),
-      $logger->reveal(),
-    );
-    return $sut;
-  }
-
-  /**
-   * Tests failing request.
-   */
-  public function testQueryGuzzleException() : void {
-    $client = $this->prophesize(ClientInterface::class);
-    $client->request('GET', Argument::any(), Argument::any())
-      ->shouldBeCalled()
-      ->willThrow(
-        new ClientException(
-          'Fail.',
-          $this->prophesize(RequestInterface::class)->reveal(),
-          new Response(400)
-        )
-      );
-    $logger = $this->prophesize(LoggerInterface::class);
-    $logger->log(LogLevel::ERROR, Argument::any(), Argument::any())->shouldBeCalled();
-
-    $sut = $this->getSut($client, $logger);
-    $this->assertEmpty($sut->query('123'));
-  }
-
-  /**
-   * Tests that the connection errors, like timeouts, are not logged.
-   */
-  public function testQueryConnectException() : void {
-    $client = $this->prophesize(ClientInterface::class);
-    $client->request('GET', Argument::any(), Argument::any())
-      ->shouldBeCalled()
-      ->willThrow(
-        new ConnectException(
-          'cURL error 28: Operation timed out',
-          $this->prophesize(RequestInterface::class)->reveal(),
-        )
-      );
-    $logger = $this->prophesize(LoggerInterface::class);
-    $logger->log(Argument::cetera())->shouldNotBeCalled();
-
-    $sut = $this->getSut($client, $logger);
-    $this->assertEmpty($sut->query('123'));
-  }
-
-  /**
-   * Tests query().
-   */
-  public function testQuery() : void {
-    $client = $this->prophesize(ClientInterface::class);
-    $client->request('GET', Argument::any(), Argument::withEntry(RequestOptions::TIMEOUT, 5))
-      ->shouldBeCalled()
-      ->willReturn(
-        new Response(body: ''),
-        new Response(body: json_encode(['results' => []])),
-      );
-
-    $logger = $this->prophesize(LoggerInterface::class);
-    $sut = $this->getSut($client, $logger);
-    // Make sure the first request fails to empty results.
-    $this->assertEmpty($sut->query('123'));
-  }
-
-  /**
-   * Tests getAddressData().
-   */
-  public function testGetAddressData() : void {
-    $client = $this->prophesize(ClientInterface::class);
-    $client->request('GET', Argument::any(), Argument::any())
-      ->shouldBeCalled()
-      ->willReturn(
-        new Response(body: ''),
-        new Response(body: json_encode([
-          'results' => [
-            [
-              'name' => ['fi' => '123'],
-              'location' => ['coordinates' => [123, 321], 'type' => 'Point'],
-            ],
+  public function testSearch() : void {
+    $sut = $this->getSut([
+      new Response(body: (string) json_encode([
+        'results' => [
+          [
+            'name' => ['fi' => 'Kotikatu 1'],
+            'location' => ['coordinates' => [24.9, 60.1], 'type' => 'Point'],
           ],
-        ])),
-      );
-    $logger = $this->prophesize(LoggerInterface::class);
-    $sut = $this->getSut($client, $logger);
-    $this->assertNull($sut->getAddressData('123'));
-    $address = $sut->getAddressData('123');
-    $this->assertInstanceOf(Address::class, $address);
+          // An address without a location is skipped.
+          ['name' => ['fi' => 'Kotikatu 2']],
+        ],
+      ])),
+    ]);
 
-    $this->assertEquals('123', $address->streetName->getName('fi'));
-    $this->assertEquals(123, $address->location->lon);
-    $this->assertEquals(321, $address->location->lat);
-    $this->assertEquals('Point', $address->location->type);
+    $addresses = $sut->search('Kotikatu', 10);
+
+    $this->assertCount(1, $addresses);
+    $this->assertInstanceOf(Address::class, $addresses[0]);
+    $this->assertEquals('Kotikatu 1', $addresses[0]->streetName->getName('fi'));
+    $this->assertEquals(24.9, $addresses[0]->location->lon);
+    $this->assertEquals(60.1, $addresses[0]->location->lat);
+    $this->assertEquals('Point', $addresses[0]->location->type);
   }
 
   /**
    * Tests that Helsinki postal codes are collected from every page.
    */
   public function testGetPostalCodes() : void {
-    $nextPage = 'https://example.com/next-page';
-    $client = $this->prophesize(ClientInterface::class);
-    $client->request('GET', Argument::containingString('postal_code_area'), Argument::withKey(RequestOptions::QUERY))
-      ->shouldBeCalledOnce()
-      ->willReturn(new Response(body: (string) json_encode([
-        'next' => $nextPage,
+    $sut = $this->getSut([
+      new Response(body: (string) json_encode([
+        'next' => 'https://example.com/next-page',
         'results' => [
           ['postal_code' => '00100', 'name' => NULL],
           ['postal_code' => NULL, 'name' => NULL],
         ],
-      ])));
-    $client->request('GET', $nextPage, Argument::not(Argument::withKey(RequestOptions::QUERY)))
-      ->shouldBeCalledOnce()
-      ->willReturn(new Response(body: (string) json_encode([
+      ])),
+      new Response(body: (string) json_encode([
         'next' => NULL,
         'results' => [
           ['postal_code' => '00200', 'name' => NULL],
           ['postal_code' => '02100', 'name' => NULL],
         ],
-      ])));
-    $logger = $this->prophesize(LoggerInterface::class);
+      ])),
+    ]);
 
-    $this->assertEquals(['00100', '00200'], $this->getSut($client, $logger)->getPostalCodes());
+    $this->assertEquals(['00100', '00200'], $sut->getPostalCodes());
   }
 
   /**
-   * Tests that a failed postal code request throws.
+   * Tests getDivisions().
    */
-  public function testGetPostalCodesGuzzleException() : void {
-    $client = $this->prophesize(ClientInterface::class);
-    $client->request('GET', Argument::any(), Argument::any())
-      ->willThrow(new ConnectException('Fail.', $this->prophesize(RequestInterface::class)->reveal()));
-    $logger = $this->prophesize(LoggerInterface::class);
+  public function testGetDivisions() : void {
+    $sut = $this->getSut([
+      new Response(body: (string) json_encode([
+        'results' => [['id' => 1], ['id' => 2]],
+      ])),
+    ]);
 
-    $this->expectException(ConnectException::class);
-    $this->getSut($client, $logger)->getPostalCodes();
+    $this->assertEquals(
+      [['id' => 1], ['id' => 2]],
+      $sut->getDivisions(new Location(60.1, 24.9, 'Point'), ['statistical_district']),
+    );
+  }
+
+  /**
+   * Tests that getAllDivisions() yields divisions from every page.
+   */
+  public function testGetAllDivisions() : void {
+    $sut = $this->getSut([
+      new Response(body: (string) json_encode([
+        'next' => 'https://example.com/next-page',
+        'results' => [['id' => 1]],
+      ])),
+      new Response(body: (string) json_encode([
+        'next' => NULL,
+        'results' => [['id' => 2]],
+      ])),
+    ]);
+
+    $this->assertEquals(
+      [['id' => 1], ['id' => 2]],
+      iterator_to_array($sut->getAllDivisions('statistical_district'), FALSE),
+    );
+  }
+
+  /**
+   * Tests that a failed request throws.
+   *
+   * @param string $method
+   *   The method to call.
+   * @param array<mixed> $arguments
+   *   The method arguments.
+   * @param string|\GuzzleHttp\Exception\GuzzleException $response
+   *   The response body, or the exception the client throws.
+   */
+  #[DataProvider('exceptionProvider')]
+  public function testException(string $method, array $arguments, string|GuzzleException $response) : void {
+    $this->expectException(ServiceMapException::class);
+
+    // The response is built here: a stream does not survive being passed
+    // from the data provider to a separate process.
+    $result = $this->getSut([
+      is_string($response) ? new Response(body: $response) : $response,
+    ])->$method(...$arguments);
+
+    // Generators make the request only when iterated.
+    if ($result instanceof \Generator) {
+      iterator_to_array($result);
+    }
+  }
+
+  /**
+   * Data provider for testException().
+   *
+   * @return array<string, array{string, array<mixed>, string|\GuzzleHttp\Exception\GuzzleException}>
+   *   The method, its arguments and the response body or exception.
+   */
+  public static function exceptionProvider() : array {
+    $connectException = new ConnectException('Fail.', new Request('GET', 'test'));
+    $location = new Location(60.1, 24.9, 'Point');
+
+    return [
+      'search' => ['search', ['Kotikatu'], $connectException],
+      'getPostalCodes' => ['getPostalCodes', [], $connectException],
+      'getDivisions' => ['getDivisions', [$location, ['statistical_district']], $connectException],
+      'getAllDivisions' => ['getAllDivisions', ['statistical_district'], $connectException],
+      'empty body' => ['search', ['Kotikatu'], ''],
+      'invalid json' => ['search', ['Kotikatu'], 'nope'],
+      'null' => ['search', ['Kotikatu'], 'null'],
+    ];
+  }
+
+  /**
+   * Gets the SUT.
+   *
+   * @param \Psr\Http\Message\ResponseInterface[]|\GuzzleHttp\Exception\GuzzleException[] $responses
+   *   The mocked responses.
+   */
+  private function getSut(array $responses) : ServiceMap {
+    return new ServiceMap(
+      $this->createMockHttpClient($responses),
+      $this->container->get(LanguageManagerInterface::class),
+    );
   }
 
 }

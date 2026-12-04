@@ -5,77 +5,113 @@ declare(strict_types=1);
 namespace Drupal\Tests\helfi_api_base\Kernel\ServiceMap\Controller;
 
 use Drupal\helfi_api_base\ServiceMap\Controller\AutocompleteController;
-use Drupal\helfi_api_base\ServiceMap\DTO\Address;
-use Drupal\helfi_api_base\ServiceMap\DTO\Location;
-use Drupal\helfi_api_base\ServiceMap\DTO\StreetName;
-use Drupal\helfi_api_base\ServiceMap\ServiceMap;
-use Drupal\helfi_api_base\ServiceMap\ServiceMapInterface;
-use Drupal\KernelTests\KernelTestBase;
-use PHPUnit\Framework\MockObject\MockObject;
-use Symfony\Component\HttpFoundation\JsonResponse;
+use Drupal\Tests\helfi_api_base\Kernel\KernelTestBase;
+use Drupal\Tests\helfi_api_base\Traits\ApiTestTrait;
+use GuzzleHttp\Exception\ConnectException;
+use GuzzleHttp\Psr7\Request as GuzzleRequest;
+use GuzzleHttp\Psr7\Response;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use Symfony\Component\HttpFoundation\Request;
 
 /**
  * Kernel test for AutocompleteController.
- *
- * @group helfi_api_base
  */
+#[RunTestsInSeparateProcesses]
+#[Group('helfi_api_base')]
 class AutocompleteControllerTest extends KernelTestBase {
+
+  use ApiTestTrait;
 
   /**
    * {@inheritdoc}
    */
   protected static $modules = [
-    'diff',
-    'helfi_api_base',
     'system',
   ];
 
   /**
-   * The controller to test.
+   * Tests the addressSuggestions method.
+   *
+   * @see https://api.hel.fi/servicemap/v2/search/?format=json&municipality=helsinki&page_size=10&q=Kalev&type=address&language=en
    */
-  protected AutocompleteController $controller;
+  public function testAddressSuggestions() : void {
+    $results = [
+      [
+        'object_type' => 'address',
+        'name' => ['fi' => 'Kalevankatu 1', 'sv' => 'Kalevagatan 1', 'en' => 'Kalevankatu 1'],
+        'location' => ['type' => 'Point', 'coordinates' => [24.9398014, 60.1683424]],
+      ],
+      [
+        'object_type' => 'address',
+        'name' => ['fi' => 'Kalevankatu 2', 'sv' => 'Kalevagatan 2', 'en' => 'Kalevankatu 2'],
+        'location' => ['type' => 'Point', 'coordinates' => [24.9405228, 60.1678491]],
+      ],
+    ];
 
-  /**
-   * Mocked ServiceMap.
-   */
-  protected ServiceMap|MockObject $serviceMap;
+    $this->setupMockHttpClient([
+      new Response(200, body: json_encode(['results' => $results], JSON_THROW_ON_ERROR)),
+    ]);
 
-  /**
-   * {@inheritdoc}
-   */
-  protected function setUp(): void {
-    parent::setUp();
+    $sut = AutocompleteController::create($this->container);
 
-    $this->serviceMap = $this->createMock(ServiceMapInterface::class);
-    $this->controller = new AutocompleteController($this->serviceMap);
+    $response = $sut->addressSuggestions(new Request(['q' => 'Kalev']));
+    $this->assertSame([
+      ['label' => 'Kalevankatu 1', 'value' => 'Kalevankatu 1'],
+      ['label' => 'Kalevankatu 2', 'value' => 'Kalevankatu 2'],
+    ], json_decode((string) $response->getContent(), TRUE));
   }
 
   /**
-   * Tests the addressSuggestions method.
+   * Tests that a missing or unsearchable query is rejected without a request.
+   *
+   * @param array<string, string> $query
+   *   The request query.
    */
-  public function testAddressSuggestions() {
-    $request = new Request([
-      'q' => 'Kalev',
-    ]);
-    $this->serviceMap->expects(self::once())
-      ->method('query')
-      ->willReturn(array_map(
-        function ($name) {
-          return new Address(
-            StreetName::createFromArray(['fi' => $name]),
-            new Location(60.171, 24.934, 'Point'),
-          );
-        },
-        [
-          'Kalevankatu 2',
-          'Lönnrotinkatu 3',
-          'Aleksanterinkatu 20',
-        ]),
-      );
+  #[DataProvider('invalidQueryProvider')]
+  public function testInvalidQuery(array $query) : void {
+    // The mock client throws if Servicemap is queried.
+    $this->setupMockHttpClient([]);
 
-    $addressSuggestions = $this->controller->addressSuggestions($request);
-    $this->assertInstanceOf(JsonResponse::class, $addressSuggestions);
+    $response = AutocompleteController::create($this->container)
+      ->addressSuggestions(new Request($query));
+
+    $this->assertSame(400, $response->getStatusCode());
+    $this->assertSame('[]', $response->getContent());
+  }
+
+  /**
+   * Data provider for testInvalidQuery().
+   *
+   * @return array<string, array{array<string, string>}>
+   *   The test data.
+   */
+  public static function invalidQueryProvider() : array {
+    return [
+      'missing' => [[]],
+      'empty' => [['q' => '']],
+      'only invalid characters' => [['q' => '!!??']],
+      'only spaces' => [['q' => '   ']],
+      'invalid utf-8' => [['q' => "\xff"]],
+    ];
+  }
+
+  /**
+   * Tests that errors yield no suggestions and only non-connection errors log.
+   */
+  public function testRequestFailure() : void {
+    $this->setupMockHttpClient([
+      new ConnectException('Timeout', new GuzzleRequest('GET', 'search/')),
+      new Response(500),
+    ]);
+
+    $sut = AutocompleteController::create($this->container);
+
+    foreach (['connection error', 'server error'] as $case) {
+      $response = $sut->addressSuggestions(new Request(['q' => 'Kalev']));
+      $this->assertSame('[]', $response->getContent(), $case);
+    }
   }
 
 }
