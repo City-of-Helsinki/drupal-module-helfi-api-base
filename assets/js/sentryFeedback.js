@@ -19,7 +19,10 @@
             isRequiredLabel: Drupal.t('Required', {}, {context: 'Feedback'}),
             messagePlaceholder: Drupal.t('Tell us what you tried to do and what happened.', {}, {context: 'Feedback'}),
             addScreenshotButtonLabel: Drupal.t('Add a screenshot', {}, {context: 'Feedback'}),
-            removeScreenshotButtonLabel: Drupal.t('Remove the screenshot', {}, {context: 'Feedback'})
+            removeScreenshotButtonLabel: Drupal.t('Remove the screenshot', {}, {context: 'Feedback'}),
+            highlightToolText: Drupal.t('Highlight', {}, {context: 'Feedback'}),
+            hideToolText: Drupal.t('Hide', {}, {context: 'Feedback'}),
+            removeHighlightText: Drupal.t('Remove', {}, {context: 'Feedback'}),
           });
           Sentry.addIntegration(feedback);
           return feedback;
@@ -41,9 +44,9 @@
         Sentry.init({
           dsn: config.dsn,
           environment: config.environment ?? undefined,
-          // Feedback only.
+          // User's device / browser information only.
           defaultIntegrations: false,
-          integrations: [],
+          integrations: [Sentry.httpContextIntegration()],
         });
       }
 
@@ -61,9 +64,10 @@
               feedback.attachTo(button);
               button.disabled = false;
             })
-            .catch(() => {
+            .catch((error) => {
               // Integration couldn't load (network or CSP).
-              button.hidden = true;
+              console.warn('Sentry feedback could not be loaded.', error);
+              button.style.display = 'none';
             });
         },
       );
