@@ -116,3 +116,15 @@ msgstr "Pakollinen"
 msgctxt "Feedback"
 msgid "Remove the screenshot"
 msgstr "Poista ruutukaappaus"
+
+msgctxt "Feedback"
+msgid "Highlight"
+msgstr "Korosta"
+
+msgctxt "Feedback"
+msgid "Hide"
+msgstr "Piilota"
+
+msgctxt "Feedback"
+msgid "Remove"
+msgstr "Poista"
