@@ -116,6 +116,10 @@ enum OrganizationType: int {
    * True if organization type is considered trustee (?).
    */
   public function isTrustee(): bool {
+    // @fixme This method is misleading, since public officials are not
+    // trustees. This doesn't seem to be used to determine if an organization
+    // is a trustee in päätökset project and the whole logic should be
+    // refactored.
     return in_array($this, [self::TRUSTEE, self::PUBLIC_OFFICIAL]);
   }
 
