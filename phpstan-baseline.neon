@@ -949,18 +949,6 @@ parameters:
 			path: tests/src/Kernel/Plugin/Filter/LinkConverterTest.php
 
 		-
-			message: '#^Property Drupal\\Tests\\helfi_api_base\\Kernel\\Plugin\\LinkConverterTest\:\:\$expectedLogMessages type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: tests/src/Kernel/Plugin/Filter/LinkConverterTest.php
-
-		-
-			message: '#^Property Drupal\\Tests\\helfi_api_base\\Kernel\\TestLoggerTraitTest\:\:\$expectedLogMessages type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: tests/src/Kernel/TestLoggerTraitTest.php
-
-		-
 			message: '#^Attribute class PHPUnit\\Framework\\Attributes\\DataProvider constructor invoked with named argument \$methodName, but it''s not allowed because of @no\-named\-arguments\.$#'
 			identifier: argument.named
 			count: 1

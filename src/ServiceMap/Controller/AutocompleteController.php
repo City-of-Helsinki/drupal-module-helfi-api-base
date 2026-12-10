@@ -6,13 +6,9 @@ namespace Drupal\helfi_api_base\ServiceMap\Controller;
 
 use Drupal\Core\Controller\ControllerBase;
 use Drupal\Core\DependencyInjection\AutowireTrait;
-use Drupal\Core\Utility\Error;
 use Drupal\helfi_api_base\ServiceMap\AddressSanitizerTrait;
 use Drupal\helfi_api_base\ServiceMap\ServiceMapException;
 use Drupal\helfi_api_base\ServiceMap\ServiceMapInterface;
-use GuzzleHttp\Exception\ConnectException;
-use Psr\Log\LoggerInterface;
-use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -27,8 +23,6 @@ final class AutocompleteController extends ControllerBase {
 
   public function __construct(
     private readonly ServiceMapInterface $serviceMap,
-    #[Autowire(service: 'logger.channel.helfi_api_base')]
-    private readonly LoggerInterface $logger,
   ) {
   }
 
@@ -52,12 +46,7 @@ final class AutocompleteController extends ControllerBase {
     try {
       $results = $this->serviceMap->search($q, 10);
     }
-    catch (ServiceMapException $e) {
-      // Don't log the connection errors, like timeouts. The API is expected
-      // to be slow or unavailable at times.
-      if (!$e->getPrevious() instanceof ConnectException) {
-        Error::logException($this->logger, $e);
-      }
+    catch (ServiceMapException) {
       $results = [];
     }
 
