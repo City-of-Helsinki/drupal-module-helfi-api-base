@@ -6,14 +6,9 @@ namespace Drupal\helfi_api_base\ServiceMap\Controller;
 
 use Drupal\Core\Controller\ControllerBase;
 use Drupal\Core\DependencyInjection\AutowireTrait;
-use Drupal\Core\Utility\Error;
 use Drupal\helfi_api_base\ServiceMap\AddressSanitizerTrait;
 use Drupal\helfi_api_base\ServiceMap\ServiceMapException;
 use Drupal\helfi_api_base\ServiceMap\ServiceMapInterface;
-use GuzzleHttp\Exception\ClientException;
-use GuzzleHttp\Exception\ConnectException;
-use Psr\Log\LoggerInterface;
-use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -28,8 +23,6 @@ final class AutocompleteController extends ControllerBase {
 
   public function __construct(
     private readonly ServiceMapInterface $serviceMap,
-    #[Autowire(service: 'logger.channel.helfi_api_base')]
-    private readonly LoggerInterface $logger,
   ) {
   }
 
@@ -53,15 +46,9 @@ final class AutocompleteController extends ControllerBase {
     try {
       $results = $this->serviceMap->search($q, 10);
     }
-    catch (ServiceMapException $e) {
-      // Don't log the connection errors, like timeouts. The API is expected
-      // to be slow or unavailable at times. Client errors are not logged
-      // either: the query is user input, so a 4xx response means bad input,
-      // not a broken API.
-      $previous = $e->getPrevious();
-      if (!$previous instanceof ConnectException && !$previous instanceof ClientException) {
-        Error::logException($this->logger, $e);
-      }
+    // Show no suggestions when the request fails. The query is typed by the
+    // user on every keystroke, so failures are expected and not logged.
+    catch (ServiceMapException) {
       $results = [];
     }
 

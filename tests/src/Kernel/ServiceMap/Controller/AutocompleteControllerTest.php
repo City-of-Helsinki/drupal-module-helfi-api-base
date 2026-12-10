@@ -6,7 +6,6 @@ namespace Drupal\Tests\helfi_api_base\Kernel\ServiceMap\Controller;
 
 use Drupal\helfi_api_base\ServiceMap\Controller\AutocompleteController;
 use Drupal\Tests\helfi_api_base\Kernel\KernelTestBase;
-use Drupal\helfi_api_base\ServiceMap\ServiceMapException;
 use Drupal\Tests\helfi_api_base\Traits\ApiTestTrait;
 use Drupal\Tests\helfi_api_base\Traits\TestLoggerTrait;
 use GuzzleHttp\Exception\ClientException;
@@ -111,7 +110,7 @@ class AutocompleteControllerTest extends KernelTestBase {
   }
 
   /**
-   * Tests that errors yield no suggestions and only server errors log.
+   * Tests that failed requests yield no suggestions and aren't logged.
    */
   public function testRequestFailure() : void {
     $request = new GuzzleRequest('GET', 'search/');
@@ -120,7 +119,6 @@ class AutocompleteControllerTest extends KernelTestBase {
       new ClientException('Client error', $request, new Response(400)),
       new ServerException('Server error', $request, new Response(500)),
     ]);
-    $this->expectLogMessage('Server error', ServiceMapException::class);
 
     $sut = AutocompleteController::create($this->container);
 
