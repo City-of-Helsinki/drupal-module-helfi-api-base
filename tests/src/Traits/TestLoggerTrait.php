@@ -21,7 +21,7 @@ trait TestLoggerTrait {
   /**
    * The expected log messages.
    *
-   * @var null|array
+   * @var array<int, array{message: string, type: string|null}>|null
    */
   protected ?array $expectedLogMessages = [];
 
