@@ -46,8 +46,6 @@ final class AutocompleteController extends ControllerBase {
     try {
       $results = $this->serviceMap->search($q, 10);
     }
-    // Show no suggestions when the request fails. The query is typed by the
-    // user on every keystroke, so failures are expected and not logged.
     catch (ServiceMapException) {
       $results = [];
     }
