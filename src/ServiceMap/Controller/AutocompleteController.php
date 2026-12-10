@@ -10,6 +10,7 @@ use Drupal\Core\Utility\Error;
 use Drupal\helfi_api_base\ServiceMap\AddressSanitizerTrait;
 use Drupal\helfi_api_base\ServiceMap\ServiceMapException;
 use Drupal\helfi_api_base\ServiceMap\ServiceMapInterface;
+use GuzzleHttp\Exception\ClientException;
 use GuzzleHttp\Exception\ConnectException;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -54,8 +55,11 @@ final class AutocompleteController extends ControllerBase {
     }
     catch (ServiceMapException $e) {
       // Don't log the connection errors, like timeouts. The API is expected
-      // to be slow or unavailable at times.
-      if (!$e->getPrevious() instanceof ConnectException) {
+      // to be slow or unavailable at times. Client errors are not logged
+      // either: the query is user input, so a 4xx response means bad input,
+      // not a broken API.
+      $previous = $e->getPrevious();
+      if (!$previous instanceof ConnectException && !$previous instanceof ClientException) {
         Error::logException($this->logger, $e);
       }
       $results = [];

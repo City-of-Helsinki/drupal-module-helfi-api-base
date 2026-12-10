@@ -6,8 +6,12 @@ namespace Drupal\Tests\helfi_api_base\Kernel\ServiceMap\Controller;
 
 use Drupal\helfi_api_base\ServiceMap\Controller\AutocompleteController;
 use Drupal\Tests\helfi_api_base\Kernel\KernelTestBase;
+use Drupal\helfi_api_base\ServiceMap\ServiceMapException;
 use Drupal\Tests\helfi_api_base\Traits\ApiTestTrait;
+use Drupal\Tests\helfi_api_base\Traits\TestLoggerTrait;
+use GuzzleHttp\Exception\ClientException;
 use GuzzleHttp\Exception\ConnectException;
+use GuzzleHttp\Exception\ServerException;
 use GuzzleHttp\Psr7\Request as GuzzleRequest;
 use GuzzleHttp\Psr7\Response;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -23,6 +27,7 @@ use Symfony\Component\HttpFoundation\Request;
 class AutocompleteControllerTest extends KernelTestBase {
 
   use ApiTestTrait;
+  use TestLoggerTrait;
 
   /**
    * {@inheritdoc}
@@ -30,6 +35,14 @@ class AutocompleteControllerTest extends KernelTestBase {
   protected static $modules = [
     'system',
   ];
+
+  /**
+   * {@inheritdoc}
+   */
+  protected function setUp() : void {
+    parent::setUp();
+    $this->setUpMockLogger();
+  }
 
   /**
    * Tests the addressSuggestions method.
@@ -98,17 +111,20 @@ class AutocompleteControllerTest extends KernelTestBase {
   }
 
   /**
-   * Tests that errors yield no suggestions and only non-connection errors log.
+   * Tests that errors yield no suggestions and only server errors log.
    */
   public function testRequestFailure() : void {
+    $request = new GuzzleRequest('GET', 'search/');
     $this->setupMockHttpClient([
-      new ConnectException('Timeout', new GuzzleRequest('GET', 'search/')),
-      new Response(500),
+      new ConnectException('Timeout', $request),
+      new ClientException('Client error', $request, new Response(400)),
+      new ServerException('Server error', $request, new Response(500)),
     ]);
+    $this->expectLogMessage('Server error', ServiceMapException::class);
 
     $sut = AutocompleteController::create($this->container);
 
-    foreach (['connection error', 'server error'] as $case) {
+    foreach (['connection error', 'client error', 'server error'] as $case) {
       $response = $sut->addressSuggestions(new Request(['q' => 'Kalev']));
       $this->assertSame('[]', $response->getContent(), $case);
     }
