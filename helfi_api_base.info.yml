@@ -4,6 +4,7 @@ package: Custom
 core_version_requirement: ^11.5
 dependencies:
   - drupal:migrate
+  - drupal:user
   - diff:diff
   - entity:entity
   - monolog:monolog

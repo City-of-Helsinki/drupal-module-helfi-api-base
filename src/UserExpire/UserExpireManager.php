@@ -7,6 +7,10 @@ namespace Drupal\helfi_api_base\UserExpire;
 use Drupal\Component\Datetime\TimeInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\user\AccountCancellation;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Symfony\Component\DependencyInjection\Argument\ServiceClosureArgument;
+use Symfony\Component\DependencyInjection\ContainerInterface;
+use Symfony\Component\DependencyInjection\Reference;
 
 /**
  * A class to expire/delete users automatically.
@@ -32,14 +36,16 @@ final class UserExpireManager {
    *   The entity type manager.
    * @param \Drupal\Component\Datetime\TimeInterface $time
    *   The time interface.
-   * @param \Drupal\user\AccountCancellation|null $accountCancellation
-   *   The account cancellation service. NULL when the user module is not
-   *   installed, for example in kernel tests.
+   * @param \Closure(): \Drupal\user\AccountCancellation $accountCancellation
+   *   Returns the account cancellation service. The service is fetched only
+   *   when needed, so kernel tests can enable this module without the user
+   *   module.
    */
   public function __construct(
     private readonly EntityTypeManagerInterface $entityTypeManager,
     private readonly TimeInterface $time,
-    private readonly ?AccountCancellation $accountCancellation = NULL,
+    #[Autowire(new ServiceClosureArgument(new Reference(AccountCancellation::class, ContainerInterface::IGNORE_ON_INVALID_REFERENCE)))]
+    private readonly \Closure $accountCancellation,
   ) {
   }
 
@@ -55,12 +61,8 @@ final class UserExpireManager {
       queryTag: 'delete_expired_users',
     );
 
-    if (!$this->accountCancellation) {
-      throw new \LogicException('The user module is required to delete users.');
-    }
-
     foreach ($this->getExpiredUserIds($queryFilter) as $uid) {
-      $this->accountCancellation->cancel([], (int) $uid, 'user_cancel_reassign');
+      ($this->accountCancellation)()->cancel([], (int) $uid, 'user_cancel_reassign');
       // User cancel initiates a batch, but never actually runs it.
       // Run the batch manually, otherwise only the first batch gets
       // reassigned.
