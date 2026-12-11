@@ -679,12 +679,6 @@ parameters:
 			path: src/Plugin/migrate/source/HttpSourcePluginBase.php
 
 		-
-			message: '#^Parameter \#2 \$uid of function user_cancel expects int, string given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/UserExpire/UserExpireManager.php
-
-		-
 			message: '#^Method Drupal\\helfi_api_base\\Vault\\VaultManager\:\:__construct\(\) has parameter \$vaultItems with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1

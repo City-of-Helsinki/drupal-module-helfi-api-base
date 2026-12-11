@@ -6,6 +6,7 @@ namespace Drupal\helfi_api_base\UserExpire;
 
 use Drupal\Component\Datetime\TimeInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
+use Drupal\user\AccountCancellation;
 
 /**
  * A class to expire/delete users automatically.
@@ -31,10 +32,14 @@ final class UserExpireManager {
    *   The entity type manager.
    * @param \Drupal\Component\Datetime\TimeInterface $time
    *   The time interface.
+   * @param \Drupal\user\AccountCancellation|null $accountCancellation
+   *   The account cancellation service. NULL when the user module is not
+   *   installed, for example in kernel tests.
    */
   public function __construct(
     private readonly EntityTypeManagerInterface $entityTypeManager,
     private readonly TimeInterface $time,
+    private readonly ?AccountCancellation $accountCancellation = NULL,
   ) {
   }
 
@@ -50,8 +55,12 @@ final class UserExpireManager {
       queryTag: 'delete_expired_users',
     );
 
+    if (!$this->accountCancellation) {
+      throw new \LogicException('The user module is required to delete users.');
+    }
+
     foreach ($this->getExpiredUserIds($queryFilter) as $uid) {
-      user_cancel([], $uid, 'user_cancel_reassign');
+      $this->accountCancellation->cancel([], (int) $uid, 'user_cancel_reassign');
       // User cancel initiates a batch, but never actually runs it.
       // Run the batch manually, otherwise only the first batch gets
       // reassigned.

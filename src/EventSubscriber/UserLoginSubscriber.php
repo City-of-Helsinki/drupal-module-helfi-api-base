@@ -7,6 +7,7 @@ namespace Drupal\helfi_api_base\EventSubscriber;
 use Drupal\Core\Session\AccountEvents;
 use Drupal\Core\Session\AccountInterface;
 use Drupal\Core\Session\AccountSetEvent;
+use Drupal\user\LogoutFinalizer;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
@@ -27,6 +28,9 @@ class UserLoginSubscriber implements EventSubscriberInterface {
     private readonly array $restrictedRoles,
     #[Autowire(service: 'logger.channel.helfi_api_base')]
     private readonly LoggerInterface $logger,
+    // NULL when the user module is not installed, for example in kernel
+    // tests.
+    private readonly ?LogoutFinalizer $logoutFinalizer = NULL,
   ) {
   }
 
@@ -61,7 +65,10 @@ class UserLoginSubscriber implements EventSubscriberInterface {
         '@ip' => $clientIp,
       ]);
 
-      user_logout();
+      if (!$this->logoutFinalizer) {
+        throw new \LogicException('The user module is required to log users out.');
+      }
+      $this->logoutFinalizer->finalizeLogout();
     }
   }
 
