@@ -13,6 +13,7 @@ use Sentry\Event;
 use Sentry\State\Scope;
 use Symfony\Component\HttpKernel\KernelEvents;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
+use function Sentry\configureScope;
 
 /**
  * Tests Sentry request id event subscriber.
@@ -47,7 +48,7 @@ class SentryRequestIdSubscriberTest extends KernelTestBase {
     // Raven ends the Sentry context when the request terminates, so the tags
     // are captured while the response is being built.
     $this->container->get(EventDispatcherInterface::class)->addListener(KernelEvents::RESPONSE, function () : void {
-      \Sentry\configureScope(function (Scope $scope) : void {
+      configureScope(function (Scope $scope) : void {
         $this->tags = $scope->applyToEvent(Event::createEvent())?->getTags() ?? [];
       });
     });
