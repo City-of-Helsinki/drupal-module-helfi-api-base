@@ -56,7 +56,7 @@ final class Composer extends DebugDataItemPluginBase implements ContainerFactory
    *   TRUE if package should be included.
    */
   private function isValidPackage(string $package) : bool {
-    return match(TRUE) {
+    return match (TRUE) {
       str_starts_with($package, 'drupal/helfi_'),
       str_starts_with($package, 'drupal/hdbt') => TRUE,
       default => FALSE,

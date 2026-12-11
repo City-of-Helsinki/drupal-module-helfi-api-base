@@ -37,7 +37,7 @@ final class VaultManagerFactory {
         throw new \InvalidArgumentException('Missing required "plugin", "id" or "data".');
       }
 
-      return match($item['plugin']) {
+      return match ($item['plugin']) {
         AuthorizationToken::PLUGIN => new AuthorizationToken($item['id'], $item['data']),
         Json::PLUGIN => new Json($item['id'], $item['data']),
       };
