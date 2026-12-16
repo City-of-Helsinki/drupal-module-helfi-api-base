@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\helfi_api_base\Kernel;
 
+use Drupal\Core\DependencyInjection\ContainerBuilder;
 use Drupal\KernelTests\KernelTestBase;
 use Drupal\monolog\Logger\ConditionResolver\ConditionResolverInterface;
 use Prophecy\PhpUnit\ProphecyTrait;
@@ -54,6 +55,7 @@ final class MonologTest extends KernelTestBase {
 
     $this->logFile = 'temporary://' . $this->randomMachineName();
 
+    $this->assertInstanceOf(ContainerBuilder::class, $this->container);
     $this->container
       ->getDefinition('monolog.handler.website')
       ->replaceArgument(0, $this->logFile);

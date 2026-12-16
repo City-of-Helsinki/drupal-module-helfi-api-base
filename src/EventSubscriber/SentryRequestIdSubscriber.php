@@ -9,6 +9,7 @@ use Sentry\State\Scope;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 use Symfony\Component\HttpKernel\Event\RequestEvent;
 use Symfony\Component\HttpKernel\KernelEvents;
+use function Sentry\configureScope;
 
 /**
  * Adds the logger context request id to Sentry events.
@@ -24,7 +25,7 @@ final class SentryRequestIdSubscriber implements EventSubscriberInterface {
     }
 
     if ($requestId = LoggerContext::get()['request_id'] ?? NULL) {
-      \Sentry\configureScope(static fn (Scope $scope) => $scope->setTag('request_id', $requestId));
+      configureScope(static fn (Scope $scope) => $scope->setTag('request_id', $requestId));
     }
   }
 

@@ -7,8 +7,12 @@ namespace Drupal\helfi_api_base\EventSubscriber;
 use Drupal\Core\Session\AccountEvents;
 use Drupal\Core\Session\AccountInterface;
 use Drupal\Core\Session\AccountSetEvent;
+use Drupal\user\LogoutFinalizer;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Symfony\Component\DependencyInjection\Argument\ServiceClosureArgument;
+use Symfony\Component\DependencyInjection\ContainerInterface;
+use Symfony\Component\DependencyInjection\Reference;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 use Symfony\Component\HttpFoundation\IpUtils;
 use Symfony\Component\HttpFoundation\RequestStack;
@@ -20,6 +24,16 @@ class UserLoginSubscriber implements EventSubscriberInterface {
 
   /**
    * Constructs a new instance.
+   *
+   * @param \Symfony\Component\HttpFoundation\RequestStack $requestStack
+   *   The request stack.
+   * @param array<string> $restrictedRoles
+   *   The roles that can only log in from private networks.
+   * @param \Psr\Log\LoggerInterface $logger
+   *   The logger.
+   * @param \Closure(): \Drupal\user\LogoutFinalizer $logoutFinalizer
+   *   Returns the logout finalizer. The service is fetched only when needed,
+   *   so kernel tests can enable this module without the user module.
    */
   public function __construct(
     private readonly RequestStack $requestStack,
@@ -27,6 +41,8 @@ class UserLoginSubscriber implements EventSubscriberInterface {
     private readonly array $restrictedRoles,
     #[Autowire(service: 'logger.channel.helfi_api_base')]
     private readonly LoggerInterface $logger,
+    #[Autowire(new ServiceClosureArgument(new Reference(LogoutFinalizer::class, ContainerInterface::IGNORE_ON_INVALID_REFERENCE)))]
+    private readonly \Closure $logoutFinalizer,
   ) {
   }
 
@@ -61,7 +77,7 @@ class UserLoginSubscriber implements EventSubscriberInterface {
         '@ip' => $clientIp,
       ]);
 
-      user_logout();
+      ($this->logoutFinalizer)()->finalizeLogout();
     }
   }
 

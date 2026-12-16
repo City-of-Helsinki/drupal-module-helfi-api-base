@@ -30,6 +30,7 @@
         }
     },
     "conflict": {
+        "drupal/core": "<11.5",
         "drupal/helfi_debug": "*"
     },
     "require-dev": {

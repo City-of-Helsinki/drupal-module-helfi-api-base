@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\helfi_api_base\Kernel\Cache;
 
+use Drupal\Core\DependencyInjection\ContainerBuilder;
 use Drupal\helfi_api_base\Cache\RedisDeploySubscriber;
 use Drupal\helfi_api_base\Event\PostDeployEvent;
 use Drupal\KernelTests\KernelTestBase;
@@ -74,6 +75,7 @@ class RedisDeploySubscriberTest extends KernelTestBase {
    */
   #[Test]
   public function testServiceProvider() : void {
+    $this->assertInstanceOf(ContainerBuilder::class, $this->container);
     $this->assertTrue($this->container->hasDefinition(RedisDeploySubscriber::class));
     $this->assertTrue($this->getRedisClient()->ping());
   }
